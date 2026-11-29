@@ -36,6 +36,9 @@ För ett spel görs en provkopia i `/ny/`, t.ex. `/ny/sudoku/`, som provspelas i
 
 ## Versioner
 
+### Backgammon (`ny/backgammon/`, provkopia)
+- **1.0 (prov)** – 29 november 2026. Första versionen: backgammon mot datorn eller två spelare på samma skärm. Alla regler kontrolleras – båda tärningarna måste användas om det går, annars den högsta; vallen, utslag och avbärning. Tryck på en pjäs (guldring = kan flyttas) och sedan på en markerad spets. Ångra till Klar, pip-antal för båda, gammon (2) och backgammon (3) räknas, ställningen och pågående parti sparas i telefonen. Datorn väljer bästa draget med en enkel bedömning (pip, byggda spetsar, prime, ensamma pjäser, utslag). Ingen dubblingstärning ännu. Saknar ännu föremål i `SAKER`; ikonen är ett eget ritat bräde på träbricka.
+
 ### Suguru (`ny/suguru/`, provkopia)
 - **1.0 (prov)** – 29 november 2026. Första versionen: sifferpusslet från lokaltidningen i Täby (Suguru/Tectonic). Områden på 1–5 rutor ska ha siffrorna 1 till områdets storlek; lika siffror får inte nudda varandra, inte ens snett. Tre storlekar – Lätt 5×6, Medel 7×9, Svår 9×11. Områden och lösning byggs samtidigt (så att det alltid finns en lösning), sedan tas givna siffror bort så länge pusslet går att lösa med bara logik (ensamma kandidater och dolda ensamma) – alltså exakt en lösning och inga gissningar. Lätt får 25 % och Medel 6 % av de tomma rutorna tillbaka som givna. Siffra eller anteckning, anteckningar städas bort när en siffra sätts, lika siffror som nuddar blir röda, valbar felmarkering, valbara färger, ångra, ledtråd (rättar först ett fel, annars nästa ruta som går att räkna ut), timer, tangentbord på dator; pågående spel sparas i telefonen. Saknar ännu föremål i `SAKER`; ikonen är ett eget ritat pussel på träbricka.
 

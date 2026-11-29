@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="Backgammon – mot datorn eller två spelare på samma skärm.">
+<meta name="theme-color" content="#3a2616">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Backgammon">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>Backgammon</title>
+<style>
+  :root{--wood:#3a2616;--ink:#f3e7cf;--gold:#e8b649;--muted:#c9b48e}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{background:radial-gradient(circle at 50% 0%,#5a3b22,#24170d 70%);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+  .wrap{width:100%;max-width:1050px;display:flex;flex-direction:column;gap:6px;padding-top:6px}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .player{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:10px;background:rgba(0,0,0,.25);
+    border:1px solid rgba(255,255,255,.08);font-size:14px;min-width:0;transition:.2s}
+  .player.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:rgba(232,182,73,.12)}
+  .player .dot{width:18px;height:18px;border-radius:50%;flex:none}
+  .player .dot.l{background:#f5ecdc;border:2px solid #b8a37f}
+  .player .dot.d{background:#2a1b14;border:2px solid #000}
+  .player b{font-weight:600}
+  .player small{color:var(--muted);white-space:nowrap}
+  .title{font-weight:700;letter-spacing:.04em;font-size:15px;color:var(--gold);text-align:center;cursor:pointer}
+  .title small{display:block;font-weight:400;color:var(--muted);font-size:11px;letter-spacing:0}
+  svg{width:100%;height:auto;max-height:calc(100vh - 150px);display:block;user-select:none;touch-action:manipulation}
+  .controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:46px}
+  .msg{flex:1 1 100%;text-align:center;font-size:15px;min-height:20px}
+  button{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;
+    background:#efe1c2;color:#2b1a0e;box-shadow:0 2px 0 #9c825a}
+  button:active{transform:translateY(1px);box-shadow:0 1px 0 #9c825a}
+  button.primary{background:var(--gold);box-shadow:0 2px 0 #9a7425}
+  button.ghost{background:rgba(255,255,255,.1);color:var(--ink);box-shadow:none}
+  button[hidden]{display:none}
+  button:disabled{opacity:.4}
+  .pulse{animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 5px rgba(232,182,73,.35),0 2px 0 #9a7425}}
+  .overlay{position:fixed;inset:0;background:rgba(15,9,4,.72);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
+  .overlay[hidden]{display:none}
+  .card{background:linear-gradient(#f4e8cf,#e6d3ad);color:#2b1a0e;border-radius:18px;padding:24px 22px;max-width:420px;width:100%;
+    box-shadow:0 20px 50px rgba(0,0,0,.5);text-align:center;max-height:90vh;overflow:auto}
+  .card h1{margin:0 0 2px;font-size:30px;letter-spacing:.03em}
+  .card .ver{color:#7b6543;font-size:13px;margin-bottom:16px}
+  .card button{display:block;width:100%;margin:8px 0}
+  .card .score{margin:10px 0 4px;font-size:14px;color:#5b4528}
+  .card details{text-align:left;font-size:14px;line-height:1.45;margin-top:12px}
+  .card summary{cursor:pointer;font-weight:600;text-align:center}
+  .card a{color:#7a4c12}
+  .link{background:none;box-shadow:none;color:#7a4c12;font-weight:400;font-size:13px;padding:4px;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="player" id="p1"><span class="dot d"></span><div><b id="n1">Datorn</b><br><small id="s1"></small></div></div>
+    <div class="title" id="menuBtn">BACKGAMMON<small>meny</small></div>
+    <div class="player" id="p0"><span class="dot l"></span><div><b id="n0">Du</b><br><small id="s0"></small></div></div>
+  </div>
+  <svg id="board" viewBox="0 0 1000 720" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="controls">
+    <div class="msg" id="msg"></div>
+    <button id="undoBtn" class="ghost">Ångra</button>
+    <button id="rollBtn" class="primary">Slå tärningarna</button>
+    <button id="doneBtn" class="primary">Klar</button>
+  </div>
+</div>
+
+<div class="overlay" id="menu" hidden>
+  <div class="card">
+    <h1>Backgammon</h1>
+    <div class="ver">version <span id="ver"></span></div>
+    <button id="contBtn" class="primary" hidden>Fortsätt partiet</button>
+    <button id="aiBtn">Spela mot datorn</button>
+    <button id="twoBtn">Två spelare på samma skärm</button>
+    <div class="score" id="menuScore"></div>
+    <button class="link" id="resetScore">Nollställ ställningen</button>
+    <details>
+      <summary>Spelregler i korthet</summary>
+      <p>Båda har 15 pjäser. Du (ljusa) flyttar moturs mot ditt hem nere till höger, datorn (mörka) åt andra hållet mot sitt hem uppe till höger. Först att flytta hem alla pjäser och sedan bära av dem vinner.</p>
+      <p><b>Tärningarna:</b> varje tärning är ett eget drag. Dubbelt ger fyra drag. Du måste använda båda tärningarna om det går – går bara en, måste den högsta användas om möjligt.</p>
+      <p><b>Spetsar:</b> du får inte flytta till en spets med två eller fler av motståndarens pjäser. Står där en ensam pjäs slår du ut den till mitten (vallen).</p>
+      <p><b>Vallen:</b> har du en pjäs på vallen måste den in först, i motståndarens hem.</p>
+      <p><b>Bära av:</b> när alla dina pjäser är hemma får du flytta ut dem. Högre tärning än behövs får användas för den bakersta pjäsen.</p>
+      <p><b>Poäng:</b> vanlig vinst 1, <i>gammon</i> 2 (motståndaren har inte burit av någon), <i>backgammon</i> 3 (dessutom pjäs kvar på vallen eller i ditt hem).</p>
+      <p><b>Så spelar du:</b> tryck på en pjäs (de som kan flyttas har en guldring) och sedan på en markerad spets. Ångra fungerar tills du trycker Klar.</p>
+    </details>
+  </div>
+</div>
+
+<div class="overlay" id="over" hidden>
+  <div class="card">
+    <h1 id="overTitle"></h1>
+    <div class="ver" id="overText"></div>
+    <button id="againBtn" class="primary">Ny omgång</button>
+    <button id="overMenu">Meny</button>
+  </div>
+</div>
+
+<script>
+const VERSION = '1.0';
+const SAVE_KEY = 'peter-backgammon-v1';
+const SCORE_KEY = 'peter-backgammon-score';
+
+/* ================= Spellogik ================= */
+// pts[1..24]: positivt = ljusa (spelare 0), negativt = mörka (spelare 1)
+// Ljus flyttar 24 -> 1, hem 1–6. Mörk flyttar 1 -> 24, hem 19–24.
+let cache = new Map();
+
+function startPts(){
+  const p = Array(25).fill(0);
+  p[24]=2; p[13]=5; p[8]=3; p[6]=5;
+  p[1]=-2; p[12]=-5; p[17]=-3; p[19]=-5;
+  return p;
+}
+const sg = p => p ? -1 : 1;
+const keyOf = st => st.pts.join(',') + '|' + st.bar.join(',') + '|' + st.off.join(',');
+function removeOne(arr, v){ const a = arr.slice(); a.splice(a.indexOf(v),1); return a; }
+const uniq = arr => [...new Set(arr)];
+
+function allHome(st,p){
+  if (st.bar[p]) return false;
+  if (p===0){ for (let i=7;i<=24;i++) if (st.pts[i]>0) return false; }
+  else { for (let i=1;i<=18;i++) if (st.pts[i]<0) return false; }
+  return true;
+}
+
+function singleMoves(st,p,d){
+  const g = sg(p), res = [];
+  const opp = i => Math.max(0, -st.pts[i]*g);
+  if (st.bar[p] > 0){
+    const t = p ? d : 25-d;
+    if (opp(t) < 2) res.push({from:'bar', to:t, die:d, hit:opp(t)===1});
+    return res;
+  }
+  const home = allHome(st,p);
+  for (let i=1;i<=24;i++){
+    if (st.pts[i]*g <= 0) continue;
+    const t = p ? i+d : i-d;
+    if (t>=1 && t<=24){
+      if (opp(t) < 2) res.push({from:i, to:t, die:d, hit:opp(t)===1});
+    } else if (home){
+      if (t===0 || t===25) res.push({from:i, to:'off', die:d});
+      else {
+        let farther = false;
+        if (p===0){ for (let j=i+1;j<=6;j++) if (st.pts[j]>0){farther=true;break;} }
+        else { for (let j=19;j<i;j++) if (st.pts[j]<0){farther=true;break;} }
+        if (!farther) res.push({from:i, to:'off', die:d});
+      }
+    }
+  }
+  return res;
+}
+
+function applyMove(st,p,m){
+  const n = {pts:st.pts.slice(), bar:st.bar.slice(), off:st.off.slice()};
+  const g = sg(p);
+  if (m.from==='bar') n.bar[p]--; else n.pts[m.from] -= g;
+  if (m.to==='off') n.off[p]++;
+  else {
+    if (n.pts[m.to]*g === -1){ n.pts[m.to] = 0; n.bar[1-p]++; }
+    n.pts[m.to] += g;
+  }
+  return n;
+}
+
+function maxUsable(st,p,rem){
+  if (!rem.length) return 0;
+  const k = p + '#' + keyOf(st) + '#' + rem.join('');
+  if (cache.has(k)) return cache.get(k);
+  let best = 0;
+  outer: for (const v of uniq(rem)){
+    for (const m of singleMoves(st,p,v)){
+      const r = 1 + maxUsable(applyMove(st,p,m), p, removeOne(rem,v));
+      if (r > best){ best = r; if (best===rem.length) break outer; }
+    }
+  }
+  cache.set(k,best);
+  return best;
+}
+
+// Lagliga enskilda drag givet hur många drag som redan gjorts
+function legalMoves(st,p,dice,need,restrict,first){
+  if (need<=0) return [];
+  let vals = uniq(dice);
+  if (restrict && first) vals = [restrict];
+  const out = [];
+  for (const v of vals){
+    for (const m of singleMoves(st,p,v)){
+      if (maxUsable(applyMove(st,p,m), p, removeOne(dice,v)) >= need-1) out.push(m);
+    }
+  }
+  return out;
+}
+
+function turnInfo(st,p,roll){
+  const dice = roll[0]===roll[1] ? [roll[0],roll[0],roll[0],roll[0]] : roll.slice();
+  const L = maxUsable(st,p,dice);
+  let restrict = 0;
+  if (L===1 && roll[0]!==roll[1]){
+    const big = Math.max(...roll), small = Math.min(...roll);
+    restrict = singleMoves(st,p,big).length ? big : small;
+  }
+  return {dice, L, restrict};
+}
+
+function pip(st,p){
+  let s = st.bar[p]*25;
+  for (let i=1;i<=24;i++){
+    if (p===0 && st.pts[i]>0) s += i*st.pts[i];
+    if (p===1 && st.pts[i]<0) s += (25-i)*(-st.pts[i]);
+  }
+  return s;
+}
+
+function hasContact(st){
+  let maxW = st.bar[0] ? 25 : 0;
+  for (let i=24;i>=1;i--) if (st.pts[i]>0){ maxW=Math.max(maxW,i); break; }
+  let minB = st.bar[1] ? 0 : 25;
+  for (let i=1;i<=24;i++) if (st.pts[i]<0){ minB=Math.min(minB,i); break; }
+  return maxW > minB;
+}
+
+/* ---------- Datorns bedömning ---------- */
+function evalPos(st,p){
+  const o = 1-p, g = sg(p);
+  const rel = i => p ? 25-i : i;
+  let s = pip(st,o) - pip(st,p);
+  if (!hasContact(st)) return s*2 + st.off[p]*4;
+  s += st.bar[o]*11 - st.bar[p]*11;
+  for (let i=1;i<=24;i++){
+    const c = st.pts[i]*g, r = rel(i);
+    if (c>=2){
+      s += 2;
+      if (r<=6) s += 4 + (r>=4 ? 1.5 : 0);
+      else if (r<=9) s += 2;
+      if (r>=19) s += 2;
+      if (c>=5) s -= (c-4)*0.8;
+    } else if (c===1){
+      let d = 99;
+      if (p===0){
+        if (st.bar[1]) d = i;
+        for (let j=i-1;j>=1;j--) if (st.pts[j]<0){ d=Math.min(d,i-j); break; }
+      } else {
+        if (st.bar[0]) d = 25-i;
+        for (let j=i+1;j<=24;j++) if (st.pts[j]>0){ d=Math.min(d,j-i); break; }
+      }
+      const loss = 25 - r;
+      if (d<=6) s -= 3 + 4*loss/12;
+      else if (d<=12) s -= 1 + 1.5*loss/12;
+    }
+  }
+  let run=0, best=0;
+  for (let r=1;r<=18;r++){
+    const i = p ? 25-r : r;
+    if (st.pts[i]*g>=2){ run++; best=Math.max(best,run); } else run=0;
+  }
+  if (best>=3) s += (best-2)*best*1.5;
+  return s;
+}
+
+function bestSequence(st,p,dice,L,restrict){
+  const ends = new Map(), seen = new Set();
+  (function rec(cur, rem, seq){
+    if (seq.length===L){ const k=keyOf(cur); if(!ends.has(k)) ends.set(k,{st:cur,seq}); return; }
+    const sk = keyOf(cur)+'#'+rem.join('');
+    if (seen.has(sk)) return; seen.add(sk);
+    let vals = uniq(rem);
+    if (restrict && seq.length===0) vals=[restrict];
+    for (const v of vals){
+      const r2 = removeOne(rem,v);
+      for (const m of singleMoves(cur,p,v)){
+        const n = applyMove(cur,p,m);
+        if (maxUsable(n,p,r2) >= L-seq.length-1) rec(n, r2, seq.concat([m]));
+      }
+    }
+  })(st, dice, []);
+  let best=null, bs=-Infinity;
+  for (const e of ends.values()){
+    const sc = evalPos(e.st,p) + Math.random()*0.4;
+    if (sc>bs){ bs=sc; best=e.seq; }
+  }
+  return best || [];
+}
+
+/* ================= Gränssnitt ================= */
+if (typeof document !== 'undefined') (function(){
+const $ = id => document.getElementById(id);
+const svg = $('board');
+let S = null, sel = null, busy = false, timers = [];
+
+let scores = {ai:[0,0], '2p':[0,0]};
+try { const sc = JSON.parse(localStorage.getItem(SCORE_KEY)); if (sc && sc.ai) scores = sc; } catch(e){}
+function saveScores(){ try{ localStorage.setItem(SCORE_KEY, JSON.stringify(scores)); }catch(e){} }
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+
+const isAI = p => S.mode==='ai' && p===1;
+const name = p => S.mode==='ai' ? (p ? 'Datorn' : 'Du') : (p ? 'Mörk' : 'Ljus');
+const rollDie = () => 1 + Math.floor(Math.random()*6);
+function later(fn,ms){ timers.push(setTimeout(fn,ms)); }
+function clearTimers(){ timers.forEach(clearTimeout); timers=[]; busy=false; }
+
+function newGame(mode){
+  clearTimers();
+  S = {pts:startPts(), bar:[0,0], off:[0,0], turn:0, mode, phase:'opening',
+       roll:[], dice:[], made:[], L:0, restrict:0, hist:[], opening:null, msg:'Slå för att se vem som börjar'};
+  sel=null; cache.clear(); save(); render();
+}
+
+function doRoll(){
+  if (busy) return;
+  if (S.phase==='opening'){
+    const a=rollDie(), b=rollDie();
+    S.opening=[a,b];
+    if (a===b){ S.msg = `Båda slog ${a} – slå igen`; render(); return; }
+    S.turn = a>b ? 0 : 1;
+    startTurn([a,b], `${name(S.turn)} ${S.mode==='ai'&&S.turn===0?'börjar':'börjar'} (${a} mot ${b})`);
+    return;
+  }
+  if (S.phase==='roll') startTurn([rollDie(), rollDie()]);
+}
+
+function startTurn(roll, intro){
+  cache.clear();
+  const info = turnInfo(S, S.turn, roll);
+  Object.assign(S, {roll, dice:info.dice, L:info.L, restrict:info.restrict, made:[], hist:[], phase:'move', opening: intro ? S.opening : null});
+  sel = null;
+  const who = name(S.turn);
+  if (S.L===0) S.msg = (intro?intro+'. ':'') + `${who} kan inte flytta`;
+  else if (isAI(S.turn)) S.msg = (intro?intro+'. ':'') + 'Datorn tänker …';
+  else S.msg = intro ? intro + ' – flytta!' : (S.mode==='ai' ? 'Din tur – flytta' : `${who}: flytta`);
+  autoSelect(); save(); render();
+  if (isAI(S.turn)) aiPlay();
+}
+
+function curLegal(){
+  if (S.phase!=='move') return [];
+  return legalMoves(S, S.turn, S.dice, S.L - S.made.length, S.restrict, S.made.length===0);
+}
+function autoSelect(){
+  if (S.phase==='move' && !isAI(S.turn) && S.bar[S.turn]>0 && curLegal().length) sel='bar';
+}
+
+function doMove(m){
+  S.hist.push(JSON.stringify({pts:S.pts,bar:S.bar,off:S.off,dice:S.dice,made:S.made}));
+  const n = applyMove(S, S.turn, m);
+  S.pts=n.pts; S.bar=n.bar; S.off=n.off;
+  S.dice = removeOne(S.dice, m.die);
+  S.made = S.made.concat([m]);
+  S.opening = null;
+  sel = null;
+  if (S.off[S.turn]===15){ gameOver(S.turn); return; }
+  if (!isAI(S.turn)){
+    S.msg = S.made.length>=S.L ? 'Tryck Klar för att lämna över' : (m.hit ? 'Utslagen! Fortsätt flytta' : '');
+  }
+  autoSelect(); save(); render();
+}
+
+function undo(){
+  if (busy || !S.hist.length || isAI(S.turn)) return;
+  const h = JSON.parse(S.hist.pop());
+  Object.assign(S, h); sel=null; S.msg='';
+  autoSelect(); save(); render();
+}
+
+function endTurn(){
+  S.turn = 1-S.turn; S.phase='roll';
+  S.roll=[]; S.dice=[]; S.made=[]; S.hist=[]; sel=null; S.opening=null;
+  S.msg = isAI(S.turn) ? 'Datorn slår …' : (S.mode==='ai' ? 'Din tur – slå tärningarna' : `${name(S.turn)}: slå tärningarna`);
+  save(); render();
+  if (isAI(S.turn)){ busy=true; later(()=>{ busy=false; doRoll(); }, 800); }
+}
+
+function aiPlay(){
+  busy = true;
+  if (S.L===0){ later(()=>{ busy=false; endTurn(); }, 1500); return; }
+  const seq = bestSequence(S, 1, S.dice, S.L, S.restrict);
+  let i = 0;
+  const step = () => {
+    if (S.phase!=='move') { busy=false; return; }
+    doMove(seq[i++]);
+    if (S.phase!=='move'){ busy=false; return; }
+    if (i<seq.length) later(step, 650);
+    else later(()=>{ busy=false; endTurn(); }, 800);
+  };
+  later(step, 900);
+}
+
+function gameOver(w){
+  const o = 1-w;
+  let pts = 1, kind = 'Vinst';
+  if (S.off[o]===0){
+    pts = 2; kind = 'Gammon';
+    let back = S.bar[o]>0;
+    for (let i=1;i<=24;i++){
+      const inHome = w===0 ? i<=6 : i>=19;
+      if (inHome && S.pts[i]*sg(o)>0) back = true;
+    }
+    if (back){ pts = 3; kind = 'Backgammon'; }
+  }
+  scores[S.mode][w] += pts; saveScores();
+  S.phase='over'; S.msg = `${name(w)} vann`;
+  save(); render();
+  const youWon = S.mode==='ai' && w===0, aiWon = S.mode==='ai' && w===1;
+  $('overTitle').textContent = youWon ? 'Du vann!' : aiWon ? 'Datorn vann' : `${name(w)} vann!`;
+  $('overText').textContent = `${kind} – ${pts} poäng. Ställning: ${scoreText()}`;
+  later(()=>{ $('over').hidden=false; }, 700);
+}
+function scoreText(){
+  const s = scores[S ? S.mode : 'ai'];
+  return S && S.mode==='2p' ? `Ljus ${s[0]} – Mörk ${s[1]}` : `Du ${s[0]} – Datorn ${s[1]}`;
+}
+
+/* ---------- Ritning ---------- */
+function geo(pt){
+  const idx = pt>=13 ? pt-13 : 12-pt;
+  const x = (idx<6 ? 20 : 500) + 35 + 70*(idx%6);
+  return {x, top: pt>=13};
+}
+const CW = ['#9b2f22', '#2f4b3d'];
+function checker(x,y,p,r,label,ring){
+  const f = p ? 'url(#gd)' : 'url(#gl)';
+  const st = p ? '#0b0604' : '#a89273';
+  let s = `<circle cx="${x}" cy="${y+2.5}" r="${r}" fill="rgba(0,0,0,.35)"/>`;
+  s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${st}" stroke-width="2"/>`;
+  s += `<circle cx="${x}" cy="${y}" r="${r*0.66}" fill="none" stroke="${p?'rgba(255,255,255,.12)':'rgba(120,90,50,.35)'}" stroke-width="2"/>`;
+  if (ring==='sel') s += `<circle cx="${x}" cy="${y}" r="${r+5}" fill="none" stroke="#ffd45c" stroke-width="5"/>`;
+  else if (ring==='can') s += `<circle cx="${x}" cy="${y}" r="${r+2}" fill="none" stroke="#e8b649" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+  if (label) s += `<text x="${x}" y="${y+8}" text-anchor="middle" font-size="24" font-weight="700" fill="${p?'#f3e7cf':'#3a2616'}">${label}</text>`;
+  return s;
+}
+const PIPS = {1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],
+  5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+function die(cx,cy,size,v,faded,dark){
+  const h=size/2;
+  let s = `<g opacity="${faded?0.3:1}"><rect x="${cx-h}" y="${cy-h+3}" width="${size}" height="${size}" rx="${size*0.18}" fill="rgba(0,0,0,.35)"/>`;
+  s += `<rect x="${cx-h}" y="${cy-h}" width="${size}" height="${size}" rx="${size*0.18}" fill="${dark?'#2a1b14':'#fbf6ea'}" stroke="${dark?'#000':'#c9b48e'}" stroke-width="1.5"/>`;
+  for (const [a,b] of PIPS[v]) s += `<circle cx="${cx+a*size*0.27}" cy="${cy+b*size*0.27}" r="${size*0.09}" fill="${dark?'#f3e7cf':'#2b1a0e'}"/>`;
+  return s + '</g>';
+}
+
+function render(){
+  const legal = (!busy && !isAI(S.turn)) ? curLegal() : [];
+  const srcs = new Set(legal.map(m=>m.from));
+  const dests = sel!==null ? legal.filter(m=>m.from===sel).map(m=>m.to) : [];
+  let s = `<defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a4f2b"/><stop offset=".5" stop-color="#5e3b1f"/><stop offset="1" stop-color="#4a2e17"/></linearGradient>
+    <linearGradient id="felt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecd9b2"/><stop offset="1" stop-color="#dcc497"/></linearGradient>
+    <radialGradient id="gl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6d8bd"/></radialGradient>
+    <radialGradient id="gd" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#5a3e30"/><stop offset="1" stop-color="#1c110c"/></radialGradient>
+  </defs>`;
+  s += `<rect x="0" y="0" width="1000" height="720" rx="18" fill="url(#wood)"/>`;
+  s += `<rect x="20" y="20" width="420" height="680" fill="url(#felt)"/><rect x="500" y="20" width="420" height="680" fill="url(#felt)"/>`;
+  s += `<rect x="440" y="20" width="60" height="680" fill="#4a2e17" stroke="#3a2412" stroke-width="2"/>`;
+  s += `<rect x="930" y="20" width="60" height="330" rx="6" fill="#2e1c0e"/><rect x="930" y="370" width="60" height="330" rx="6" fill="#2e1c0e"/>`;
+
+  for (let pt=1; pt<=24; pt++){
+    const {x,top} = geo(pt);
+    const col = CW[pt%2];
+    const pts = top ? `${x-35},20 ${x+35},20 ${x},300` : `${x-35},700 ${x+35},700 ${x},420`;
+    s += `<polygon points="${pts}" fill="${col}"/>`;
+    if (dests.includes(pt)) s += `<polygon points="${pts}" fill="#ffd45c" opacity=".55"/>`;
+  }
+  if (dests.includes('off')){
+    const y = S.turn===0 ? 370 : 20;
+    s += `<rect x="930" y="${y}" width="60" height="330" rx="6" fill="#ffd45c" opacity=".5"/>`;
+  }
+
+  // pjäser på spetsarna
+  for (let pt=1; pt<=24; pt++){
+    const v = S.pts[pt]; if (!v) continue;
+    const p = v>0 ? 0 : 1, n = Math.abs(v), shown = Math.min(n,5);
+    const {x,top} = geo(pt);
+    for (let k=0;k<shown;k++){
+      const y = top ? 51 + k*62 : 669 - k*62;
+      const last = k===shown-1;
+      const ring = last && p===S.turn ? (sel===pt ? 'sel' : (sel===null && srcs.has(pt) ? 'can' : null)) : null;
+      s += checker(x, y, p, 30, last && n>5 ? n : '', ring);
+    }
+  }
+  // vallen
+  for (const p of [0,1]){
+    const n = S.bar[p], shown = Math.min(n,4);
+    for (let k=0;k<shown;k++){
+      const y = p===0 ? 455 + k*56 : 265 - k*56;
+      const last = k===shown-1;
+      const ring = last && p===S.turn ? (sel==='bar' ? 'sel' : (srcs.has('bar') ? 'can':null)) : null;
+      s += checker(470, y, p, 26, last && n>4 ? n : '', ring);
+    }
+  }
+  // avburna
+  for (const p of [0,1]){
+    for (let k=0;k<S.off[p];k++){
+      const y = p===0 ? 700 - (k+1)*21 + 1 : 20 + k*21 + 1;
+      s += `<rect x="935" y="${y}" width="50" height="18" rx="4" fill="${p?'#2a1b14':'#f5ecdc'}" stroke="${p?'#000':'#a89273'}" stroke-width="1.5"/>`;
+    }
+  }
+
+  // tärningar
+  if (S.opening){
+    s += die(710,360,56,S.opening[0],false,false);
+    s += die(230,360,56,S.opening[1],false,true);
+  } else if (S.roll.length){
+    const cx = S.turn===0 ? 710 : 230, dark = S.turn===1;
+    const list = S.roll[0]===S.roll[1] ? [S.roll[0],S.roll[0],S.roll[0],S.roll[0]] : S.roll;
+    const left = {}; S.dice.forEach(v=>left[v]=(left[v]||0)+1);
+    const size = list.length===4 ? 46 : 56, gap = list.length===4 ? 56 : 72;
+    list.forEach((v,i)=>{
+      const active = left[v]>0; if (active) left[v]--;
+      s += die(cx + (i-(list.length-1)/2)*gap, 360, size, v, !active, dark);
+    });
+  }
+
+  // klickytor
+  for (let pt=1; pt<=24; pt++){
+    const {x,top} = geo(pt);
+    s += `<rect data-t="p${pt}" x="${x-35}" y="${top?20:370}" width="70" height="330" fill="rgba(0,0,0,0)"/>`;
+  }
+  s += `<rect data-t="bar" x="440" y="20" width="60" height="680" fill="rgba(0,0,0,0)"/>`;
+  s += `<rect data-t="off" x="925" y="20" width="70" height="680" fill="rgba(0,0,0,0)"/>`;
+  svg.innerHTML = s;
+
+  // paneler och knappar
+  for (const p of [0,1]){
+    $('n'+p).textContent = name(p);
+    $('s'+p).textContent = `pip ${pip(S,p)} · ute ${S.off[p]}/15`;
+    $('p'+p).classList.toggle('active', S.phase!=='over' && S.phase!=='opening' && S.turn===p);
+  }
+  $('msg').textContent = S.msg || '';
+  const human = !isAI(S.turn);
+  const canRoll = !busy && (S.phase==='opening' || (S.phase==='roll' && human));
+  $('rollBtn').hidden = !canRoll;
+  const doneVisible = !busy && S.phase==='move' && human && S.made.length>=S.L;
+  $('doneBtn').hidden = !doneVisible;
+  $('doneBtn').classList.toggle('pulse', doneVisible);
+  $('undoBtn').hidden = !(S.phase==='move' && human && !busy);
+  $('undoBtn').disabled = !S.hist.length;
+}
+
+function tap(t){
+  if (busy || !S || S.phase!=='move' || isAI(S.turn)) return;
+  const legal = curLegal();
+  if (!legal.length) return;
+  if (sel!==null){
+    const ms = legal.filter(m => m.from===sel && (m.to==='off' ? t==='off' : t==='p'+m.to));
+    if (ms.length){ ms.sort((a,b)=>a.die-b.die); doMove(ms[0]); return; }
+  }
+  const src = t==='bar' ? 'bar' : (t[0]==='p' ? +t.slice(1) : null);
+  if (src!==null && legal.some(m=>m.from===src)){
+    sel = sel===src ? null : src;
+    // bara ett mål? flytta direkt vid andra tryck – annars visa målen
+    render(); return;
+  }
+  sel = null; render();
+}
+
+svg.addEventListener('click', e => {
+  const el = e.target.closest('[data-t]');
+  if (el) tap(el.getAttribute('data-t'));
+});
+$('rollBtn').onclick = doRoll;
+$('doneBtn').onclick = () => { if (!busy && S.phase==='move' && S.made.length>=S.L) endTurn(); };
+$('undoBtn').onclick = undo;
+
+function showMenu(){
+  $('ver').textContent = VERSION;
+  $('contBtn').hidden = !(S && S.phase!=='over');
+  $('menuScore').textContent = `Mot datorn: Du ${scores.ai[0]} – Datorn ${scores.ai[1]} · Två spelare: Ljus ${scores['2p'][0]} – Mörk ${scores['2p'][1]}`;
+  $('menu').hidden = false;
+}
+$('menuBtn').onclick = showMenu;
+$('contBtn').onclick = () => { $('menu').hidden = true; resume(); };
+$('aiBtn').onclick = () => { $('menu').hidden = true; newGame('ai'); };
+$('twoBtn').onclick = () => { $('menu').hidden = true; newGame('2p'); };
+$('resetScore').onclick = () => { scores={ai:[0,0],'2p':[0,0]}; saveScores(); showMenu(); };
+$('againBtn').onclick = () => { $('over').hidden = true; newGame(S.mode); };
+$('overMenu').onclick = () => { $('over').hidden = true; showMenu(); };
+
+function resume(){
+  clearTimers(); cache.clear(); sel=null;
+  if (S.phase==='move' && isAI(S.turn)){
+    // datorns drag avbröts – låt den göra om draget från början
+    while (S.hist.length){ Object.assign(S, JSON.parse(S.hist.pop())); }
+    render(); aiPlay(); return;
+  }
+  if (S.phase==='roll' && isAI(S.turn)){ render(); busy=true; later(()=>{busy=false; doRoll();},800); return; }
+  autoSelect(); render();
+}
+
+// start
+try { const sv = JSON.parse(localStorage.getItem(SAVE_KEY)); if (sv && sv.pts && sv.phase!=='over') S = sv; } catch(e){}
+if (!S){ newGame('ai'); S.msg='Slå för att se vem som börjar'; }
+render();
+showMenu();
+})();
+</script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
