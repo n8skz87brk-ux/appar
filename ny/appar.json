@@ -1,13 +1,9 @@
 {
-  "uppdaterad": "2026-11-28",
+  "uppdaterad": "2026-11-29",
   "kategorier": [
     {
-      "id": "idrott",
-      "namn": "Idrott"
-    },
-    {
       "id": "spel",
-      "namn": "Lek och spel"
+      "namn": "Spel"
     }
   ],
   "appar": [
@@ -150,125 +146,6 @@
       ]
     },
     {
-      "id": "americano",
-      "namn": "Americano",
-      "kategori": "idrott",
-      "adress": "/americano/",
-      "ikon": "/americano/icon-r-192.png",
-      "knapp": "Öppna appen",
-      "kort": "Lottar matcherna och räknar tabellen i padel-americano.",
-      "text": "För padel-americano med 4–12 spelare. Appen lottar matchschemat, räknar tabellen medan ni spelar och ordnar slutspel. Kvällens resultat ligger kvar tills du tömmer dem inför nästa gång.",
-      "version": "",
-      "status": "",
-      "efterHemskarm": "Appen fungerar sedan även utan internet på banan.",
-      "andringar": []
-    },
-    {
-      "id": "huvudstaden",
-      "namn": "Huvudstaden",
-      "kategori": "spel",
-      "adress": "/ny/huvudstaden/",
-      "ikon": "/huvudstaden/icon-192.png",
-      "knapp": "Öppna spelet",
-      "kort": "Säg huvudstaden och sätt nålen där den ligger.",
-      "text": "Kartspel om huvudstäder. Du ser ett land på kartan, säger eller skriver namnet på huvudstaden och trycker där du tror att den ligger. Poäng för rätt namn och för hur nära nålen hamnar. 162 länder, hela världen eller en världsdel i taget.",
-      "version": "1.4 (prov)",
-      "status": "Ny, under provspelning",
-      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen. Kartan behöver internet första gången.",
-      "andringar": [
-        {
-          "datum": "2026-11-03",
-          "typ": "ny",
-          "version": "1.3",
-          "text": "kartspel om huvudstäder, nu under provspelning"
-        }
-      ]
-    },
-    {
-      "id": "floder",
-      "namn": "Floder och sjöar",
-      "kategori": "spel",
-      "adress": "/floder/",
-      "ikon": "/floder/icon-192.png",
-      "knapp": "Öppna spelet",
-      "kort": "Vad heter floden eller sjön som lyser på kartan?",
-      "text": "Kartspel om vatten. En flod, älv eller sjö lyses upp på kartan och du säger eller skriver vad den heter. Sverige, Europa, hela världen eller en världsdel i taget, bara floder eller bara sjöar, och två nivåer. Tio kort per omgång, med ledtråd om det tar stopp.",
-      "version": "1.0",
-      "status": "Ny, under provspelning",
-      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen. Kartan behöver internet första gången.",
-      "andringar": [
-        {
-          "datum": "2026-11-03",
-          "typ": "ny",
-          "version": "1.0",
-          "text": "kartspel om floder och sjöar i Sverige och världen"
-        }
-      ]
-    },
-    {
-      "id": "manniskokroppen",
-      "namn": "Människokroppen",
-      "kategori": "spel",
-      "adress": "/ny/manniskokroppen/",
-      "ikon": "/ny/manniskokroppen/icon-192.png",
-      "knapp": "Öppna spelet",
-      "kort": "Peka ut benet, muskeln eller organet utifrån det latinska namnet.",
-      "text": "Anatomispel. Ett latinskt namn visas, till exempel Femur eller Lien, och du trycker där det sitter på kroppen. Välj skelett, muskler, organ eller blodkärl och tre nivåer, från stora delar till detaljer som Spina iliaca anterior superior. Läget Lär dig visar namnet på allt du trycker på.",
-      "version": "1.0 (prov)",
-      "status": "Ny, under provspelning",
-      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
-      "andringar": [
-        {
-          "datum": "2026-11-03",
-          "typ": "ny",
-          "version": "1.0",
-          "text": "anatomispel med skelett, muskler, organ och blodkärl, nu under provspelning"
-        }
-      ]
-    },
-    {
-      "id": "kung",
-      "namn": "Vem var kung när…",
-      "kategori": "spel",
-      "adress": "/ny/kung/",
-      "ikon": "/ny/kung/icon-192.png",
-      "knapp": "Öppna spelet",
-      "kort": "En historisk händelse – vem satt på Sveriges tron?",
-      "text": "Historiespel. En händelse visas, till exempel Vasa som sjunker eller Dagen H, och du väljer vem som var Sveriges regent då bland fyra alternativ. Tio händelser per omgång från Gustav Vasa till i dag. Regentlängden finns att titta i, och årtalet kan döljas för den som vill ha det svårare.",
-      "version": "1.0 (prov)",
-      "status": "Ny, under provspelning",
-      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
-      "andringar": [
-        {
-          "datum": "2026-11-03",
-          "typ": "ny",
-          "version": "1.0",
-          "text": "historiespel om Sveriges regenter, nu under provspelning"
-        }
-      ]
-    },
-    {
-      "id": "flest",
-      "namn": "Vad är flest?",
-      "kategori": "spel",
-      "adress": "/flest/",
-      "ikon": "/flest/icon-192.png",
-      "knapp": "Öppna spelet",
-      "kort": "Dagar i ett sekel eller invånare i Norrköping – vilket är flest?",
-      "text": "Snabbt frågespel. Två tal som inte har med varandra att göra ställs mot varandra, till exempel tangenter på ett piano och hål på en golfbana, och du trycker på det som är flest. Sedan får du se båda talen och hur stor skillnaden är. Tio par per omgång, nivåerna Lagom och Klurigt.",
-      "version": "1.0",
-      "status": "Ny",
-      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
-      "andringar": [
-        {
-          "datum": "2026-11-04",
-          "typ": "ny",
-          "version": "1.0",
-          "text": "frågespel där två tal ställs mot varandra"
-        }
-      ]
-    },
-    {
       "id": "glenn",
       "namn": "Glenn läser Göteborgsvitsar",
       "kategori": "spel",
@@ -288,68 +165,6 @@
           "text": "göteborgsvitsar som läses upp, nu under provspelning"
         }
       ]
-    },
-    {
-      "id": "fragesport",
-      "namn": "Familjefrågesporten",
-      "kategori": "spel",
-      "adress": "/fragesport/",
-      "ikon": "/fragesport/icon-192.png",
-      "knapp": "Öppna spelet",
-      "kort": "20 frågor, tre svar att välja på – kategorin lottas.",
-      "text": "Frågesport att spela tillsammans. Inför varje fråga lottas en kategori: sport, historia, musik, underhållning eller blandat. Tre svarsalternativ, 20 frågor per omgång och resultatet per kategori på slutet. Välj mellan lätt (90 frågor), medel (216) och svår (192). Spelet minns vilka frågor du redan fått, så du går igenom hela nivån innan något kommer tillbaka.",
-      "version": "1.3",
-      "status": "Ny",
-      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
-      "andringar": [
-        {
-          "datum": "2026-11-25",
-          "typ": "uppdaterad",
-          "version": "1.3",
-          "text": "54 nya frågor på svår nivå"
-        },
-        {
-          "datum": "2026-11-09",
-          "typ": "uppdaterad",
-          "version": "1.2",
-          "text": "126 nya frågor på medel och 48 på svår, och spelet minns vilka frågor du redan fått"
-        },
-        {
-          "datum": "2026-11-07",
-          "typ": "ny",
-          "version": "1.1",
-          "text": "frågesport för familjen med 90 frågor på varje nivå"
-        }
-      ]
-    },
-    {
-      "id": "granslandet",
-      "namn": "I gränslandet",
-      "kategori": "spel",
-      "adress": "/granslandet/",
-      "ikon": "/granslandet/icon-192.png",
-      "knapp": "Öppna spelet",
-      "kort": "Hur många grannar har landet – och vilka?",
-      "text": "Kortspel om gränser. Du ser konturen av ett land och gissar hur många grannar det har, och vilka. Vänd kortet så fylls grannarna i på kartan. Välj hela världen, en världsdel, Sveriges län eller USA:s delstater. Spela själv eller fråga en kompis.",
-      "version": "1.0",
-      "status": "Under provspelning",
-      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen. Kartan behöver internet första gången.",
-      "andringar": [],
-      "tagline": "Jättesvårt men lärorikt."
-    },
-    {
-      "id": "narmast",
-      "namn": "Närmast vinner",
-      "kategori": "spel",
-      "adress": "/narmast/",
-      "ikon": "/narmast/icon-192.png",
-      "knapp": "Öppna spelet",
-      "kort": "Kartduell för två lag, som i På spåret.",
-      "text": "Kartspel för två lag, som tävlingen i På spåret. Båda sätter ut en pil där de tror att platsen ligger, och den som hamnar närmast tar poängen. Europa, Sverige eller hela världen. Spela på en telefon eller på varsin.",
-      "version": "2.8",
-      "status": "Under provspelning",
-      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen. Kartan behöver internet första gången.",
-      "andringar": []
     }
   ]
 }

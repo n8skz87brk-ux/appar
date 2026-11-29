@@ -6,7 +6,9 @@ Peters appar – https://peter.ekvardt.se
 
 **Startsidan** (`index.html`) läser allt om apparna från `appar.json`: namn, beskrivning, version, kategori och raderna i Senaste nytt. En ny app eller ny version ändras där, inte i sidans kod.
 
-**`/ny/` är utvecklingsversionen.** Den har egen `ny/index.html` och `ny/appar.json`, en gul rad överst och är dold för sökmotorer. När den är klar kopieras den till huvudsidan, utan den gula raden och utan `noindex`.
+**`/ny/` är provsidan för spel** (sedan 29 november 2026). Den visar bara spel som provspelas och ännu inte är publicerade – inte hela sajten. Sidan läser `ny/appar.json`, är dold för sökmotorer och kan skickas till utvalda personer, som då bara ser det nya. Spelen ligger i `ny/<spel>/`. När Peter är nöjd flyttas spelet till `/<spel>/`, läggs in i `appar.json` och tas bort ur `ny/appar.json` och `ny/`. `/test/` skickar vidare till `/ny/`.
+
+**Utvecklingsmiljö för själva sajten** behövs bara när startsidans utseende eller struktur byggs om. Då görs en kopia av hela sidan i en tillfällig mapp (som `/spelbordet/` var), som provas innan den ersätter startsidan och sedan tas bort.
 
 **Startsidan är "verkstaden"** (sedan 12 november 2026): överst en arbetsbänk med ett föremål per spel (kategorin `spel`). Appar och spel skiljs åt: menyn har både Appar och Spel, och kategorin Idrott visas som Appar (`RUBRIK` i skriptet); föremålen ritas i `SAKER` i sidans skript, namn och texter läses från `/appar.json`. Samma föremål används i korten och inforutan längre ner. En app utan eget föremål visas med sin ikon. `/spelbordet/` skickar vidare till startsidan.
 
@@ -28,7 +30,7 @@ Gemensamt: ändrar inte hur man spelar och går att ångra på en minut.
 - ändrade spelregler, poängräkning eller nya funktioner
 - allt som rör det som sparas i telefonen (t.ex. Americanos resultat)
 
-För ett spel görs en provkopia, t.ex. `/ny/huvudstaden/`, som provspelas innan den ersätter originalet.
+För ett spel görs en provkopia i `/ny/`, t.ex. `/ny/sudoku/`, som provspelas innan den ersätter originalet. En ny design av startsidan provas i en tillfällig mapp, inte i `/ny/`.
 
 **Alltid:** versionsnumret räknas upp. Är Claude osäker på om något är ett småfix eller en större ändring frågar Claude Peter innan.
 
@@ -58,13 +60,13 @@ För ett spel görs en provkopia, t.ex. `/ny/huvudstaden/`, som provspelas innan
 - **1.0** – 3 november 2026. Flyttad från `/ny/floder/` till huvudsidan.
 - **1.0 (prov)** – 3 november 2026. Första versionen: en flod, älv eller sjö lyses upp på kartan och man säger eller skriver namnet. 143 floder och sjöar (Natural Earth 1:10m, förenklade): Sverige 40, Europa 38, Afrika 16, Asien och Oceanien 24, Amerika 25. Kortlekar Sverige, Hela världen (utom Sverige) och världsdelar, filter för bara floder eller bara sjöar, nivåerna Lätt och Svår. Tio kort per omgång, ledtråd som visar en bokstav i taget, röstinmatning som i Huvudstaden. Data byggs med ett Python-skript från Natural Earth och ligger inbäddad i sidan.
 
-### Människokroppen (`ny/manniskokroppen/`, provkopia)
+### Människokroppen (`manniskokroppen/`)
 - **1.0 (prov)** – 3 november 2026. Första versionen: ett latinskt namn visas och man trycker där delen sitter på en kropp framifrån. System: skelett, muskler, organ och blodkärl (bara det aktuella systemet visas). Nivåer: Lätt, Svår och Supersvår (anatomiska punkter som Spina iliaca anterior superior). Läget Lär dig. Ska provas av någon medicinskt kunnig innan den flyttas till `/manniskokroppen/`.
 
 ### I gränslandet (`granslandet/`)
 - **1.0** – 3 november 2026. Första versionen: kortlek med konturen av ett land, län eller en delstat. Vänd kortet så zoomar kartan ut och grannarna fylls i ett i taget med namn och antal. Lägen: hela världen (102 länder), en världsdel, Sveriges 21 län och USA:s 50 delstater. Bara landgränser räknas, med förklarande noter för specialfall. Startmeny med Byt spel och rätt/fel-räkning per omgång.
 
-Vid ny version: ändra versionen i `appar.json` och `ny/appar.json`, `granslandet/index.html` (startmenyn) och cachenamnet i `granslandet/sw.js`, och lägg till en rad här.
+Vid ny version: ändra versionen i `appar.json` (och i `ny/appar.json` om spelet provspelas), `granslandet/index.html` (startmenyn) och cachenamnet i `granslandet/sw.js`, och lägg till en rad här.
 
 ### Närmast vinner (`narmast/`)
 - **2.8** – 3 november 2026. Antal frågor 3, 5 eller 10 (5 förvalt). Röd börjar alltid varje fråga när man delar en telefon.
@@ -85,7 +87,7 @@ Vid ny version: ändra versionen i `appar.json` och `ny/appar.json`, `granslande
 - **1.1** – 2 november 2026. Kan zooma mycket närmare (ca 9 ggr mer). Avstånden visas i en ruta i hörnet i stället för vid pilarna, pilarna har en prick i spetsen och lagen märks 1 och 2 om namnen börjar på samma bokstav.
 - **1.0** – 2 november 2026. Första versionen: två lag, kartor för Europa, Sverige och Världen, 5/10/15 frågor, dold pil vid delad telefon.
 
-Vid ny version: ändra versionen i `appar.json` och `ny/appar.json`, `narmast/index.html` (startskärmen) och cachenamnet i `narmast/sw.js`, och lägg till en rad här.
+Vid ny version: ändra versionen i `appar.json` (och i `ny/appar.json` om spelet provspelas), `narmast/index.html` (startskärmen) och cachenamnet i `narmast/sw.js`, och lägg till en rad här.
 
 ### Huvudstaden (`huvudstaden/`)
 - **1.4 (prov, i `/ny/huvudstaden/`)** – 3 november 2026. Liggande layout: kartan till vänster, frågan och svaret till höger, större text. För telefon på tvären, iPad, dator och tv via skärmdelning. Stående läge oförändrat.
@@ -94,4 +96,4 @@ Vid ny version: ändra versionen i `appar.json` och `ny/appar.json`, `narmast/in
 - **1.1** – 3 november 2026. Mikrofonknappen ligger kvar på varje kort även om taligenkänningen nekas en gång.
 - **1.0** – 3 november 2026. Första versionen: ett land visas på kartan, spelaren säger (svensk taligenkänning) eller skriver huvudstaden och sätter en nål där den ligger. 50 poäng för rätt namn (små stavfel godkänns), upp till 50 för nålen räknat efter landets storlek. 165 länder, hela världen eller en världsdel. Länder med flera huvudstäder godkänner alla, med förklarande noter.
 
-Vid ny version: ändra versionen i `appar.json` och `ny/appar.json`, `huvudstaden/index.html` (startmenyn) och cachenamnet i `huvudstaden/sw.js`, och lägg till en rad här.
+Vid ny version: ändra versionen i `appar.json` (och i `ny/appar.json` om spelet provspelas), `huvudstaden/index.html` (startmenyn) och cachenamnet i `huvudstaden/sw.js`, och lägg till en rad här.

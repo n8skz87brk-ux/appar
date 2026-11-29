@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Provspel – Peter Ekvardt</title>
 <meta name="robots" content="noindex">
-<title>Peter Ekvardt</title>
 <link rel="icon" href="/americano/icon-r-192.png">
 <link rel="apple-touch-icon" href="/americano/icon-r-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Utvecklingsvariant av peter.ekvardt.se. Allt som ändras när en app läggs till står i appar.json. */
+/* Provsidan peter.ekvardt.se/ny/: visar bara det som står i ny/appar.json – spel under provspelning, innan de flyttas till peter.ekvardt.se. */
 :root{
   --bg:#F3F5F4; --surface:#FFFFFF; --surface2:#F8FAF9; --line:#D8DEDB; --line2:#E4E9E7;
   --fg:#15201E; --muted:#3C4A47; --faint:#55625F;
@@ -182,40 +182,26 @@ footer.site a{color:#fff}
 </head>
 <body>
 
-<div class="devbar">Utvecklingsversion – den riktiga sidan finns på <a href="/" style="color:inherit">peter.ekvardt.se</a></div>
-
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top">Peter Ekvardt</a>
     <nav aria-label="Huvudmeny">
       <a href="#appar">Appar</a>
       <a href="#tyck-till">Tyck till</a>
-      <a href="#om">Om mig</a>
-      <a href="#vanner">Vänner</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
   <section class="wrap hero">
-    <p class="eyebrow">Appar och spel</p>
-    <h1>Jag hittar på. AI:n bygger.</h1>
-    <p class="lead">Appar och spel jag har byggt för mig själv och mina vänner. De är gratis, kräver inget konto och sparar allt i din egen telefon eller dator.</p>
-  </section>
-
-  <section class="wrap news" aria-labelledby="nytt-rubrik">
-    <div class="news-box">
-      <div class="news-head">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
-        <h2 id="nytt-rubrik">Senaste nytt</h2>
-      </div>
-      <ul id="news"><li class="empty">Laddar …</li></ul>
-    </div>
+    <p class="eyebrow">Provspel</p>
+    <h1>Nytt och inte färdigt än.</h1>
+    <p class="lead">Här ligger spel jag håller på med och vill att några få provar innan de hamnar på <a href="/">peter.ekvardt.se</a>. Du har fått länken för att jag vill veta vad du tycker. Ros och ris uppskattas lika mycket.</p>
   </section>
 
   <section id="appar" class="band apps">
     <div class="wrap">
-      <h2>Appar och spel</h2>
+      <h2>Att provspela</h2>
       <p class="lead">Öppna appen direkt, eller lägg den på hemskärmen så ligger den där som en vanlig app. Ingen App Store behövs.</p>
       <div id="kategorier"><p class="empty">Laddar apparna …</p></div>
     </div>
@@ -253,29 +239,11 @@ footer.site a{color:#fff}
     </div>
   </section>
 
-  <section id="om" class="band about">
-    <div class="wrap">
-      <img class="photo" src="peter.jpg" alt="Peter vid köksbordet med en kaffekopp och en surfplatta" width="1200" height="900" loading="lazy">
-      <div class="txt">
-        <h2>Om mig</h2>
-        <p class="lead">Jag har jobbat hela livet med IT, mest med att sälja konsulter till andra. Numera är jag min egen uppdragsgivare – den mest krävande kund jag haft. Idéerna kommer från padelbanan, middagsbordet och kvällarna med Elisabeth. AI:n skriver koden, jag bestämmer hur det ska bli och provspelar tills det sitter.</p>
-        <p class="ai">Apparna är byggda tillsammans med Claude. Claude är AI och kan göra misstag. Det kan jag också.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="vanner" class="wrap friends">
-    <h2>Vänner &amp; verkstäder</h2>
-    <div class="grid">
-      <a class="friend" href="https://elisabethnorlanderkeramik.se"><img src="van-elisabeth.jpg" alt="" width="800" height="320" loading="lazy"><div class="info"><strong>Elisabeth Norlander Keramik</strong><span>Handdrejad brukskeramik i stengods från ateljén i Ljugarn</span><em>elisabethnorlanderkeramik.se →</em></div></a>
-      <a class="friend" href="https://ateljesjodin.se"><img src="van-sjodin.jpg" alt="" width="1000" height="381" loading="lazy"><div class="info"><strong>Ateljé Sjödin</strong><span>Brickor, kuddfodral och kökshanddukar med handmålade motiv</span><em>ateljesjodin.se →</em></div></a>
-    </div>
-  </section>
 </main>
 
 <footer class="site">
   <div class="wrap">
-    <span>peter.ekvardt.se</span>
+    <span><a href="/">Alla publicerade appar på peter.ekvardt.se</a></span>
     <span id="uppdaterad"></span>
   </div>
 </footer>
@@ -350,7 +318,7 @@ footer.site a{color:#fff}
 
   fetch('appar.json', {cache:'no-cache'}).then(function(r){ return r.json(); }).then(visa).catch(function(){
     document.getElementById('kategorier').innerHTML = '<p class="empty">Apparna kunde inte laddas. Ladda om sidan.</p>';
-    document.getElementById('news').innerHTML = '';
+    (document.getElementById('news')||{}).innerHTML = '';
   });
 
   function visa(data){
@@ -378,13 +346,13 @@ footer.site a{color:#fff}
             '<a class="btn btn-soft" href="#installera" data-install="'+a.id+'">Lägg på hemskärmen</a></div>' +
             '</article>';
         }).join('') + '</div></section>';
-    }).join('');
+    }).join('') || '<p class="empty">Inget att provspela just nu. Allt färdigt finns på <a href="/">peter.ekvardt.se</a>.</p>';
 
     // Senaste nytt: de tre senaste ändringarna, nyast först
     var nytt = [];
     data.appar.forEach(function(a){ (a.andringar||[]).forEach(function(c){ nytt.push({a:a, c:c}); }); });
     nytt.sort(function(x,y){ return (y.c.datum||'').localeCompare(x.c.datum||''); });
-    document.getElementById('news').innerHTML = nytt.slice(0,3).map(function(n){
+    (document.getElementById('news')||{}).innerHTML = nytt.slice(0,3).map(function(n){
       var typ = n.c.typ === 'ny' ? 'ny' : 'uppdaterad';
       return '<li><a href="#app-'+n.a.id+'"><div class="meta"><span class="pill '+typ+'">'+(typ==='ny'?'Ny app':'Uppdaterad')+'</span>' +
         '<span class="date">'+esc(datum(n.c.datum))+'</span></div>' +
