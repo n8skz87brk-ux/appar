@@ -15,11 +15,17 @@
       "ikon": "/ny/backgammon/icon-192.png",
       "knapp": "Öppna spelet",
       "kort": "Klassiskt brädspel med två tärningar – mot datorn eller mot en vän.",
-      "text": "Backgammon på ett träbräde: spela mot datorn eller två spelare på samma skärm. Tryck på en pjäs så lyser spetsarna den får flytta till – spelet håller reda på alla regler, från vallen till att bära av. Ångra tills du trycker Klar, gammon och backgammon räknas och ställningen sparas. Bäst på iPad eller liggande telefon.",
-      "version": "1.0 (prov)",
-      "status": "Ny, under provspelning",
+      "text": "Backgammon på ett träbräde: spela mot datorn eller två spelare på samma skärm. Tryck på en pjäs så lyser spetsarna den får flytta till – spelet håller reda på alla regler, från vallen till att bära av. Ångra tills du trycker Klar, gammon och backgammon räknas och ställningen sparas. Ny? Välj Visa hur man spelar i menyn för en kort styrd demo-omgång. Bäst på iPad eller liggande telefon.",
+      "version": "1.1 (prov)",
+      "status": "Ny funktion, under provspelning",
       "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
       "andringar": [
+        {
+          "datum": "2026-11-29",
+          "typ": "uppdaterad",
+          "version": "1.1",
+          "text": "demo-omgång som visar hur man spelar, steg för steg"
+        },
         {
           "datum": "2026-11-29",
           "typ": "ny",

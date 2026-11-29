@@ -55,6 +55,14 @@
   .card details{text-align:left;font-size:14px;line-height:1.45;margin-top:12px}
   .card summary{cursor:pointer;font-weight:600;text-align:center}
   .card a{color:#7a4c12}
+  .tip{flex:1 1 100%;background:linear-gradient(#f4e8cf,#e6d3ad);color:#2b1a0e;border-radius:12px;padding:10px 14px;
+    font-size:15px;line-height:1.45;display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  .tip[hidden]{display:none}
+  .tip p{margin:0;flex:1 1 260px}
+  .tip .step{color:#7b6543;font-size:12px;display:block}
+  .tip button{padding:8px 16px}
+  body.demo svg{max-height:calc(100vh - 230px)}
+  .card button.demo{background:#dff0d8;box-shadow:0 2px 0 #8fae7f}
   .link{background:none;box-shadow:none;color:#7a4c12;font-weight:400;font-size:13px;padding:4px;text-decoration:underline}
 </style>
 </head>
@@ -67,6 +75,9 @@
   </div>
   <svg id="board" viewBox="0 0 1000 720" xmlns="http://www.w3.org/2000/svg"></svg>
   <div class="controls">
+    <div class="tip" id="tip" hidden><p><span class="step" id="tipStep"></span><span id="tipText"></span></p>
+      <button id="tipNext" class="primary">Nästa</button><button id="tipPlay" class="primary">Spela vidare mot datorn</button>
+      <button id="tipNew">Nytt parti</button><button class="link" id="tipQuit">Avsluta demon</button></div>
     <div class="msg" id="msg"></div>
     <button id="undoBtn" class="ghost">Ångra</button>
     <button id="rollBtn" class="primary">Slå tärningarna</button>
@@ -81,6 +92,7 @@
     <button id="contBtn" class="primary" hidden>Fortsätt partiet</button>
     <button id="aiBtn">Spela mot datorn</button>
     <button id="twoBtn">Två spelare på samma skärm</button>
+    <button id="demoBtn" class="demo">Visa hur man spelar (demo)</button>
     <div class="score" id="menuScore"></div>
     <button class="link" id="resetScore">Nollställ ställningen</button>
     <details>
@@ -91,6 +103,7 @@
       <p><b>Vallen:</b> har du en pjäs på vallen måste den in först, i motståndarens hem.</p>
       <p><b>Bära av:</b> när alla dina pjäser är hemma får du flytta ut dem. Högre tärning än behövs får användas för den bakersta pjäsen.</p>
       <p><b>Poäng:</b> vanlig vinst 1, <i>gammon</i> 2 (motståndaren har inte burit av någon), <i>backgammon</i> 3 (dessutom pjäs kvar på vallen eller i ditt hem).</p>
+      <p><b>Ny?</b> Tryck på <i>Visa hur man spelar (demo)</i> – en kort styrd omgång där du gör dragen själv.</p>
       <p><b>Så spelar du:</b> tryck på en pjäs (de som kan flyttas har en guldring) och sedan på en markerad spets. Ångra fungerar tills du trycker Klar.</p>
     </details>
   </div>
@@ -106,7 +119,7 @@
 </div>
 
 <script>
-const VERSION = '1.0';
+const VERSION = '1.1 (prov)';
 const SAVE_KEY = 'peter-backgammon-v1';
 const SCORE_KEY = 'peter-backgammon-score';
 
@@ -297,10 +310,29 @@ const $ = id => document.getElementById(id);
 const svg = $('board');
 let S = null, sel = null, busy = false, timers = [];
 
+/* ---------- Demo-omgång: ett styrt parti med bestämda tärningar ---------- */
+const DEMO = [
+  {act:'next', hl:'home', t:'Välkommen! Du har de <b>ljusa</b> pjäserna och spelar mot datorn (mörka). Ditt <b>hem</b> är spetsarna 1–6 nere till höger. Målet: få hem alla 15 pjäser och sedan bära av dem.'},
+  {act:'next', hl:'path', t:'Dina pjäser går <b>moturs</b>, från spets 24 uppe till höger, åt vänster över överkanten, ner och sedan åt höger mot 1. Siffrorna på kanten visar spetsarnas nummer. Datorn går åt andra hållet.'},
+  {act:'roll', dice:[3,1], t:'Tryck på <b>Slå tärningarna</b>. Varje tärning är ett eget drag – du flyttar en pjäs så många steg som tärningen visar.'},
+  {act:'move', from:8, to:5, t:'Du slog 3 och 1. Börja med trean: tryck på pjäsen med guldring på spets <b>8</b> och sedan på den gula spetsen <b>5</b> (8 − 3 = 5).'},
+  {act:'move', from:6, to:5, t:'Nu ettan: tryck på pjäsen på spets <b>6</b> och sedan på spets <b>5</b>.'},
+  {act:'done', t:'Snyggt! Två egna pjäser på samma spets är en <b>port</b> – där får motståndaren inte landa. Tryck <b>Klar</b> för att lämna över till datorn.'},
+  {act:'ai', dice:[4,2], seq:[[12,16],[12,14]], t:'Datorn slår 4 och 2 och flyttar två pjäser …'},
+  {act:'roll', dice:[6,2], hl:'blots', t:'Datorn lämnade två <b>ensamma</b> pjäser, på 16 och 14. En ensam pjäs kan slås ut! Slå tärningarna.'},
+  {act:'move', from:24, to:18, t:'6 och 2 – precis vad som behövs. Flytta pjäsen från <b>24</b> till <b>18</b> med sexan.'},
+  {act:'move', from:18, to:16, t:'Fortsätt med samma pjäs från <b>18</b> till <b>16</b> med tvåan – där står datorns ensamma pjäs.'},
+  {act:'done', hl:'bar', t:'<b>Utslagen!</b> Datorns pjäs hamnar på <b>vallen</b> i mitten. Den måste in i ditt hem igen innan datorn får flytta något annat. Tryck <b>Klar</b>.'},
+  {act:'ai', dice:[6,5], t:'Datorn slår 6 och 5. Pjäsen på vallen måste in på spets 6 eller 5 …'},
+  {act:'end', hl:'home', t:'… men där har du portar, så datorn kan inte flytta alls! Sista regeln: när alla dina pjäser är hemma (1–6) <b>bär du av</b> dem till facket längst till höger. Först att bära av alla 15 vinner. Guldringarna visar alltid vilka pjäser som kan flyttas.'}
+];
+let T = null;   // {i} när demon pågår
+const step = () => T ? DEMO[T.i] : null;
+
 let scores = {ai:[0,0], '2p':[0,0]};
 try { const sc = JSON.parse(localStorage.getItem(SCORE_KEY)); if (sc && sc.ai) scores = sc; } catch(e){}
 function saveScores(){ try{ localStorage.setItem(SCORE_KEY, JSON.stringify(scores)); }catch(e){} }
-function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function save(){ if (T) return; try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
 
 const isAI = p => S.mode==='ai' && p===1;
 const name = p => S.mode==='ai' ? (p ? 'Datorn' : 'Du') : (p ? 'Mörk' : 'Ljus');
@@ -325,7 +357,11 @@ function doRoll(){
     startTurn([a,b], `${name(S.turn)} ${S.mode==='ai'&&S.turn===0?'börjar':'börjar'} (${a} mot ${b})`);
     return;
   }
-  if (S.phase==='roll') startTurn([rollDie(), rollDie()]);
+  if (S.phase!=='roll') return;
+  const st = step();
+  if (st && st.act==='roll' && !isAI(S.turn)){ startTurn(st.dice.slice()); tutNext(); render(); return; }
+  if (st && st.act==='roll') return;
+  startTurn(st && st.dice ? st.dice.slice() : [rollDie(), rollDie()]);
 }
 
 function startTurn(roll, intro){
@@ -343,6 +379,11 @@ function startTurn(roll, intro){
 
 function curLegal(){
   if (S.phase!=='move') return [];
+  const st = step();
+  if (st){
+    if (st.act!=='move') return [];
+    return legalMoves(S, S.turn, S.dice, S.L - S.made.length, S.restrict, S.made.length===0).filter(m=>m.from===st.from && m.to===st.to);
+  }
   return legalMoves(S, S.turn, S.dice, S.L - S.made.length, S.restrict, S.made.length===0);
 }
 function autoSelect(){
@@ -357,6 +398,8 @@ function doMove(m){
   S.made = S.made.concat([m]);
   S.opening = null;
   sel = null;
+  const st = step();
+  if (st && st.act==='move' && m.from===st.from && m.to===st.to) tutNext();
   if (S.off[S.turn]===15){ gameOver(S.turn); return; }
   if (!isAI(S.turn)){
     S.msg = S.made.length>=S.L ? 'Tryck Klar för att lämna över' : (m.hit ? 'Utslagen! Fortsätt flytta' : '');
@@ -365,13 +408,14 @@ function doMove(m){
 }
 
 function undo(){
-  if (busy || !S.hist.length || isAI(S.turn)) return;
+  if (T || busy || !S.hist.length || isAI(S.turn)) return;
   const h = JSON.parse(S.hist.pop());
   Object.assign(S, h); sel=null; S.msg='';
   autoSelect(); save(); render();
 }
 
 function endTurn(){
+  if (T) tutNext();
   S.turn = 1-S.turn; S.phase='roll';
   S.roll=[]; S.dice=[]; S.made=[]; S.hist=[]; sel=null; S.opening=null;
   S.msg = isAI(S.turn) ? 'Datorn slår …' : (S.mode==='ai' ? 'Din tur – slå tärningarna' : `${name(S.turn)}: slå tärningarna`);
@@ -381,17 +425,21 @@ function endTurn(){
 
 function aiPlay(){
   busy = true;
-  if (S.L===0){ later(()=>{ busy=false; endTurn(); }, 1500); return; }
-  const seq = bestSequence(S, 1, S.dice, S.L, S.restrict);
+  const slow = T ? 1.8 : 1;
+  if (S.L===0){ later(()=>{ busy=false; endTurn(); }, T ? 3500 : 1500); return; }
+  const st = T ? DEMO[T.i] : null;
+  const seq = st && st.seq
+    ? st.seq.map(([f,t]) => ({from:f, to:t, die:t-f, hit:S.pts[t]===1}))
+    : bestSequence(S, 1, S.dice, S.L, S.restrict);
   let i = 0;
   const step = () => {
     if (S.phase!=='move') { busy=false; return; }
     doMove(seq[i++]);
     if (S.phase!=='move'){ busy=false; return; }
-    if (i<seq.length) later(step, 650);
-    else later(()=>{ busy=false; endTurn(); }, 800);
+    if (i<seq.length) later(step, 650*slow);
+    else later(()=>{ busy=false; endTurn(); }, 800*slow);
   };
-  later(step, 900);
+  later(step, 900*slow);
 }
 
 function gameOver(w){
@@ -519,6 +567,20 @@ function render(){
     });
   }
 
+  // demo: nummer på spetsarna och markeringar
+  if (T){
+    for (let pt=1; pt<=24; pt++){
+      const {x,top} = geo(pt);
+      s += `<text x="${x}" y="${top?16:715}" text-anchor="middle" font-size="15" font-weight="700" fill="#f3e7cf">${pt}</text>`;
+    }
+    const hl = step().hl;
+    const box = (x,y,w,h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="#ffd45c" stroke-width="5" stroke-dasharray="14 8"/>`;
+    if (hl==='home') s += box(504,376,412,320) + `<text x="710" y="404" text-anchor="middle" font-size="26" font-weight="700" fill="#7a4c12">DITT HEM</text>`;
+    if (hl==='bar') s += box(442,190,56,340);
+    if (hl==='blots') s += [14,16].map(pt => { const {x} = geo(pt); return `<circle cx="${x}" cy="51" r="38" fill="none" stroke="#ffd45c" stroke-width="5" stroke-dasharray="10 6"/>`; }).join('');
+    if (hl==='path') s += `<path d="M880 190 L95 190 Q55 360 95 530 L860 530" fill="none" stroke="#ffd45c" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 18" opacity=".9"/><path d="M850 505 L895 530 L850 555 Z" fill="#ffd45c"/>`;
+  }
+
   // klickytor
   for (let pt=1; pt<=24; pt++){
     const {x,top} = geo(pt);
@@ -535,13 +597,23 @@ function render(){
     $('p'+p).classList.toggle('active', S.phase!=='over' && S.phase!=='opening' && S.turn===p);
   }
   $('msg').textContent = S.msg || '';
+  const st = step();
+  document.body.classList.toggle('demo', !!T);
+  $('tip').hidden = !T; $('msg').hidden = !!T;
+  if (T){
+    $('tipStep').textContent = `Demo ${T.i+1} av ${DEMO.length}`;
+    $('tipText').innerHTML = st.t;
+    $('tipNext').hidden = st.act!=='next';
+    $('tipPlay').hidden = $('tipNew').hidden = st.act!=='end';
+    $('tipQuit').hidden = st.act==='end';
+  }
   const human = !isAI(S.turn);
-  const canRoll = !busy && (S.phase==='opening' || (S.phase==='roll' && human));
+  const canRoll = !busy && (S.phase==='opening' || (S.phase==='roll' && human)) && (!st || st.act==='roll');
   $('rollBtn').hidden = !canRoll;
-  const doneVisible = !busy && S.phase==='move' && human && S.made.length>=S.L;
+  const doneVisible = !busy && S.phase==='move' && human && S.made.length>=S.L && (!st || st.act==='done');
   $('doneBtn').hidden = !doneVisible;
   $('doneBtn').classList.toggle('pulse', doneVisible);
-  $('undoBtn').hidden = !(S.phase==='move' && human && !busy);
+  $('undoBtn').hidden = !(S.phase==='move' && human && !busy) || !!T;
   $('undoBtn').disabled = !S.hist.length;
 }
 
@@ -567,7 +639,7 @@ svg.addEventListener('click', e => {
   if (el) tap(el.getAttribute('data-t'));
 });
 $('rollBtn').onclick = doRoll;
-$('doneBtn').onclick = () => { if (!busy && S.phase==='move' && S.made.length>=S.L) endTurn(); };
+$('doneBtn').onclick = () => { if (T && step().act!=='done') return; if (!busy && S.phase==='move' && S.made.length>=S.L) endTurn(); };
 $('undoBtn').onclick = undo;
 
 function showMenu(){
@@ -576,13 +648,35 @@ function showMenu(){
   $('menuScore').textContent = `Mot datorn: Du ${scores.ai[0]} – Datorn ${scores.ai[1]} · Två spelare: Ljus ${scores['2p'][0]} – Mörk ${scores['2p'][1]}`;
   $('menu').hidden = false;
 }
-$('menuBtn').onclick = showMenu;
+$('menuBtn').onclick = () => { if (T) { stopDemo(); return; } showMenu(); };
 $('contBtn').onclick = () => { $('menu').hidden = true; resume(); };
 $('aiBtn').onclick = () => { $('menu').hidden = true; newGame('ai'); };
 $('twoBtn').onclick = () => { $('menu').hidden = true; newGame('2p'); };
 $('resetScore').onclick = () => { scores={ai:[0,0],'2p':[0,0]}; saveScores(); showMenu(); };
 $('againBtn').onclick = () => { $('over').hidden = true; newGame(S.mode); };
 $('overMenu').onclick = () => { $('over').hidden = true; showMenu(); };
+
+function startDemo(){
+  clearTimers();
+  T = {i:0};
+  S = {pts:startPts(), bar:[0,0], off:[0,0], turn:0, mode:'ai', phase:'roll',
+       roll:[], dice:[], made:[], L:0, restrict:0, hist:[], opening:null, msg:''};
+  sel=null; cache.clear(); render();
+}
+function tutNext(){ if (T && T.i < DEMO.length-1) T.i++; }
+function stopDemo(){
+  clearTimers(); T = null; S = null;
+  try { const sv = JSON.parse(localStorage.getItem(SAVE_KEY)); if (sv && sv.pts && sv.phase!=='over') S = sv; } catch(e){}
+  if (!S) newGame('ai');
+  render(); showMenu();
+}
+$('demoBtn').onclick = () => { $('menu').hidden = true; startDemo(); };
+$('tipNext').onclick = () => { tutNext(); render(); };
+$('tipQuit').onclick = stopDemo;
+$('tipNew').onclick = () => { T = null; newGame('ai'); };
+$('tipPlay').onclick = () => {
+  T = null; S.msg = 'Din tur – slå tärningarna'; sel = null; save(); render();
+};
 
 function resume(){
   clearTimers(); cache.clear(); sel=null;
