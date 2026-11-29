@@ -8,45 +8,6 @@
   ],
   "appar": [
     {
-      "id": "fragesport",
-      "namn": "Familjefrågesporten",
-      "kategori": "spel",
-      "adress": "/ny/fragesport/",
-      "ikon": "/ny/fragesport/icon-192.png",
-      "knapp": "Öppna spelet",
-      "kort": "20 frågor, tre svar att välja på – kategorin lottas.",
-      "text": "Frågesport att spela tillsammans. Inför varje fråga lottas en kategori: sport, historia, musik, underhållning eller blandat. Tre svarsalternativ, 20 frågor per omgång och resultatet per kategori på slutet. Välj mellan lätt (90 frågor), medel (216) och svår (192). Spelet minns vilka frågor du redan fått, så du går igenom hela nivån innan något kommer tillbaka.",
-      "version": "2.0 (prov)",
-      "status": "Ny version, under provspelning",
-      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
-      "andringar": [
-        {
-          "datum": "2026-11-29",
-          "typ": "uppdaterad",
-          "version": "2.0",
-          "text": "fakta efter varje svar, valfritt att gissa utan alternativ, färre golf- och vinfrågor och 61 nya frågor för fler i familjen"
-        },
-        {
-          "datum": "2026-11-25",
-          "typ": "uppdaterad",
-          "version": "1.3",
-          "text": "54 nya frågor på svår nivå"
-        },
-        {
-          "datum": "2026-11-09",
-          "typ": "uppdaterad",
-          "version": "1.2",
-          "text": "126 nya frågor på medel och 48 på svår, och spelet minns vilka frågor du redan fått"
-        },
-        {
-          "datum": "2026-11-07",
-          "typ": "ny",
-          "version": "1.1",
-          "text": "frågesport för familjen med 90 frågor på varje nivå"
-        }
-      ]
-    },
-    {
       "id": "backgammon",
       "namn": "Backgammon",
       "kategori": "spel",
@@ -68,54 +29,6 @@
       ]
     },
     {
-      "id": "suguru",
-      "namn": "Suguru",
-      "kategori": "spel",
-      "adress": "/ny/suguru/",
-      "ikon": "/ny/suguru/icon-192.png",
-      "knapp": "Öppna spelet",
-      "kort": "Lokaltidningens sifferpussel – lika siffror får aldrig nudda varandra.",
-      "text": "Brädet är indelat i områden på 1–5 rutor. Ett område med tre rutor ska ha siffrorna 1, 2 och 3, och så vidare – och två lika siffror får aldrig nudda varandra, inte ens snett. Tre storlekar, varje pussel slumpas fram, har exakt en lösning och går att lösa utan att gissa.",
-      "version": "1.0 (prov)",
-      "status": "Ny, under provspelning",
-      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
-      "andringar": [
-        {
-          "datum": "2026-11-29",
-          "typ": "ny",
-          "version": "1.0",
-          "text": "sifferpusslet från lokaltidningen, nu under provspelning"
-        }
-      ]
-    },
-    {
-      "id": "talt",
-      "namn": "Tältbyggarna",
-      "kategori": "spel",
-      "adress": "/ny/talt/",
-      "ikon": "/ny/talt/icon-192.png",
-      "knapp": "Öppna spelet",
-      "kort": "Tidningens måndagspussel – ett tält vid varje träd.",
-      "text": "Pusslet från måndagstidningen: varje träd ska ha ett eget tält bredvid sig, tälten får inte röra varandra och siffrorna visar hur många tält som står i varje rad och kolumn. Fyra storlekar från 6×6 till 12×12, varje pussel slumpas fram och har exakt en lösning. Tryck för tält eller gräs, dra för att fylla flera rutor.",
-      "version": "1.1 (prov)",
-      "status": "Ny funktion, under provspelning",
-      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
-      "andringar": [
-        {
-          "datum": "2026-11-28",
-          "typ": "uppdaterad",
-          "version": "1.1",
-          "text": "bocka av klara rader och kolumner, själv eller automatiskt"
-        },
-        {
-          "datum": "2026-11-27",
-          "typ": "ny",
-          "version": "1.0",
-          "text": "tält och träd som i måndagstidningen, nu under provspelning"
-        }
-      ]
-    },
-    {
       "id": "vadstena",
       "namn": "Vadstenafrågan",
       "kategori": "spel",
@@ -133,33 +46,6 @@
           "typ": "ny",
           "version": "1.0",
           "text": "frågesport om Vadstena, nu under provspelning"
-        }
-      ]
-    },
-    {
-      "id": "sudoku",
-      "namn": "Sudoku",
-      "kategori": "spel",
-      "adress": "/ny/sudoku/",
-      "ikon": "/ny/sudoku/icon-192.png",
-      "knapp": "Öppna spelet",
-      "kort": "Sudoku med anteckningsmarginal – bäst på iPad.",
-      "text": "Samma sudoku som förut, men med en marginal ovanför och till höger om brädet där man noterar vilka siffror som saknas i varje kolumn och rad – som i marginalen på en tidningssida. Välj om du vill fylla i marginalen själv eller låta den visa de saknade siffrorna automatiskt. Gjord för iPadens större skärm.",
-      "version": "1.1.1 (prov)",
-      "status": "Ny funktion, under provspelning",
-      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
-      "andringar": [
-        {
-          "datum": "2026-11-26",
-          "typ": "uppdaterad",
-          "version": "1.1.1",
-          "text": "nedersta raden klipptes inte längre av på telefonen när marginalen är på"
-        },
-        {
-          "datum": "2026-11-26",
-          "typ": "ny",
-          "version": "1.1",
-          "text": "anteckningsmarginal för rader och kolumner, ifylld själv eller automatiskt"
         }
       ]
     },

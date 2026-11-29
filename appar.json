@@ -1,5 +1,5 @@
 {
-  "uppdaterad": "2026-11-26",
+  "uppdaterad": "2026-11-29",
   "kategorier": [
     {
       "id": "idrott",
@@ -26,18 +26,66 @@
       "andringar": []
     },
     {
+      "id": "talt",
+      "namn": "Tältbyggarna",
+      "kategori": "spel",
+      "adress": "/talt/",
+      "ikon": "/talt/icon-192.png",
+      "knapp": "Öppna spelet",
+      "kort": "Tidningens måndagspussel – ett tält vid varje träd.",
+      "text": "Pusslet från måndagstidningen: varje träd ska ha ett eget tält bredvid sig, tälten får inte röra varandra och siffrorna visar hur många tält som står i varje rad och kolumn. Fyra storlekar från 6×6 till 12×12, varje pussel slumpas fram och har exakt en lösning. Tryck för tält eller gräs, dra för att fylla flera rutor.",
+      "version": "1.1",
+      "status": "Ny",
+      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
+      "andringar": [
+        {
+          "datum": "2026-11-29",
+          "typ": "ny",
+          "version": "1.1",
+          "text": "tält och träd som i måndagstidningen – bocka av klara rader och kolumner, själv eller automatiskt"
+        }
+      ]
+    },
+    {
+      "id": "suguru",
+      "namn": "Suguru",
+      "kategori": "spel",
+      "adress": "/suguru/",
+      "ikon": "/suguru/icon-192.png",
+      "knapp": "Öppna spelet",
+      "kort": "Lokaltidningens sifferpussel – lika siffror får aldrig nudda varandra.",
+      "text": "Brädet är indelat i områden på 1–5 rutor. Ett område med tre rutor ska ha siffrorna 1, 2 och 3, och så vidare – och två lika siffror får aldrig nudda varandra, inte ens snett. Tre storlekar, varje pussel slumpas fram, har exakt en lösning och går att lösa utan att gissa.",
+      "version": "1.0",
+      "status": "Ny",
+      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
+      "andringar": [
+        {
+          "datum": "2026-11-29",
+          "typ": "ny",
+          "version": "1.0",
+          "text": "sifferpusslet från lokaltidningen"
+        }
+      ]
+    },
+    {
       "id": "sudoku",
       "namn": "Sudoku",
       "kategori": "spel",
       "adress": "/sudoku/",
       "ikon": "/sudoku/icon-192.png",
       "knapp": "Öppna spelet",
-      "kort": "Sudoku i tre nivåer, med anteckningar och ledtrådar.",
-      "text": "Klassiskt sudoku: fyll rutnätet så att varje rad, kolumn och ruta innehåller siffrorna 1–9. Välj Lätt, Medel eller Svår – varje pussel slumpas fram och har bara en lösning. Du kan anteckna kandidatsiffror, ångra, få en ledtråd och se fel direkt om du vill. Spelet sparar var du är, så du kan fortsätta senare.",
-      "version": "1.0.1",
+      "kort": "Sudoku med anteckningsmarginal – bäst på iPad.",
+      "text": "Klassiskt sudoku i tre nivåer – varje pussel slumpas fram och har bara en lösning. Nu med en marginal ovanför och till höger om brädet för vilka siffror som saknas i varje kolumn och rad, som i kanten på en tidningssida. Fyll i marginalen själv eller låt den visa de saknade siffrorna automatiskt. Anteckningar, ångra, ledtråd och valbar felmarkering, och spelet sparar var du är. Bäst på iPad.",
+      "version": "1.1.1",
       "status": "Ny",
       "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
       "andringar": [
+        {
+          "datum": "2026-11-29",
+          "typ": "uppdaterad",
+          "version": "1.1.1",
+          "text": "anteckningsmarginal för rader och kolumner, ifylld själv eller automatiskt"
+        },
         {
           "datum": "2026-11-26",
           "typ": "ny",
@@ -186,11 +234,17 @@
       "ikon": "/fragesport/icon-192.png",
       "knapp": "Öppna spelet",
       "kort": "20 frågor, tre svar att välja på – kategorin lottas.",
-      "text": "Frågesport att spela tillsammans. Inför varje fråga lottas en kategori: sport, historia, musik, underhållning eller blandat. Tre svarsalternativ, 20 frågor per omgång och resultatet per kategori på slutet. Välj mellan lätt (90 frågor), medel (216) och svår (192). Spelet minns vilka frågor du redan fått, så du går igenom hela nivån innan något kommer tillbaka.",
-      "version": "1.3",
+      "text": "Frågesport att spela tillsammans. Inför varje fråga lottas en kategori: sport, historia, musik, underhållning eller blandat. 20 frågor per omgång och resultatet per kategori på slutet. Visa de tre svarsalternativen direkt eller gissa först själva, och efter varje svar kommer lite fakta. Välj mellan lätt (102 frågor), medel (238) och svår (199). Spelet minns vilka frågor du redan fått, så du går igenom hela nivån innan något kommer tillbaka.",
+      "version": "2.0",
       "status": "Ny",
       "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
       "andringar": [
+        {
+          "datum": "2026-11-29",
+          "typ": "uppdaterad",
+          "version": "2.0",
+          "text": "fakta efter varje svar, valfritt att gissa utan alternativ, färre golf- och vinfrågor och 61 nya frågor för fler i familjen"
+        },
         {
           "datum": "2026-11-25",
           "typ": "uppdaterad",
