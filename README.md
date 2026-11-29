@@ -36,7 +36,8 @@ För ett spel görs en provkopia i `/ny/`, t.ex. `/ny/sudoku/`, som provspelas i
 
 ## Versioner
 
-### Backgammon (`ny/backgammon/`, provkopia)
+### Backgammon (`backgammon/`)
+- **1.1** – 29 november 2026. Flyttad från `/ny/backgammon/` till huvudsidan. Fick ett föremål i `SAKER` (uppslaget bräde med pjäser och två tärningar); ikonen är oförändrad.
 - **1.1 (prov)** – 29 november 2026. Demo-omgång (*Visa hur man spelar* i menyn): ett styrt parti i 13 steg med bestämda tärningar (`DEMO` i skriptet). Spelaren gör dragen själv – bara det tänkta draget går att göra – och visas hem, riktning, port, utslag, vallen och att datorn inte kommer in. Spetsarnas nummer syns under demon. Demon sparas inte; efteråt kan man spela vidare mot datorn från samma ställning eller börja nytt. Ett pågående parti ligger kvar om man avslutar demon.
 - **1.0 (prov)** – 29 november 2026. Första versionen: backgammon mot datorn eller två spelare på samma skärm. Alla regler kontrolleras – båda tärningarna måste användas om det går, annars den högsta; vallen, utslag och avbärning. Tryck på en pjäs (guldring = kan flyttas) och sedan på en markerad spets. Ångra till Klar, pip-antal för båda, gammon (2) och backgammon (3) räknas, ställningen och pågående parti sparas i telefonen. Datorn väljer bästa draget med en enkel bedömning (pip, byggda spetsar, prime, ensamma pjäser, utslag). Ingen dubblingstärning ännu. Saknar ännu föremål i `SAKER`; ikonen är ett eget ritat bräde på träbricka.
 
