@@ -8,6 +8,27 @@
   ],
   "appar": [
     {
+      "id": "suguru",
+      "namn": "Suguru",
+      "kategori": "spel",
+      "adress": "/ny/suguru/",
+      "ikon": "/ny/suguru/icon-192.png",
+      "knapp": "Öppna spelet",
+      "kort": "Lokaltidningens sifferpussel – lika siffror får aldrig nudda varandra.",
+      "text": "Brädet är indelat i områden på 1–5 rutor. Ett område med tre rutor ska ha siffrorna 1, 2 och 3, och så vidare – och två lika siffror får aldrig nudda varandra, inte ens snett. Tre storlekar, varje pussel slumpas fram, har exakt en lösning och går att lösa utan att gissa.",
+      "version": "1.0 (prov)",
+      "status": "Ny, under provspelning",
+      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
+      "andringar": [
+        {
+          "datum": "2026-11-29",
+          "typ": "ny",
+          "version": "1.0",
+          "text": "sifferpusslet från lokaltidningen, nu under provspelning"
+        }
+      ]
+    },
+    {
       "id": "talt",
       "namn": "Tältbyggarna",
       "kategori": "spel",
