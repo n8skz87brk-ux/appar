@@ -8,6 +8,45 @@
   ],
   "appar": [
     {
+      "id": "fragesport",
+      "namn": "Familjefrågesporten",
+      "kategori": "spel",
+      "adress": "/ny/fragesport/",
+      "ikon": "/ny/fragesport/icon-192.png",
+      "knapp": "Öppna spelet",
+      "kort": "20 frågor, tre svar att välja på – kategorin lottas.",
+      "text": "Frågesport att spela tillsammans. Inför varje fråga lottas en kategori: sport, historia, musik, underhållning eller blandat. Tre svarsalternativ, 20 frågor per omgång och resultatet per kategori på slutet. Välj mellan lätt (90 frågor), medel (216) och svår (192). Spelet minns vilka frågor du redan fått, så du går igenom hela nivån innan något kommer tillbaka.",
+      "version": "2.0 (prov)",
+      "status": "Ny version, under provspelning",
+      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
+      "andringar": [
+        {
+          "datum": "2026-11-29",
+          "typ": "uppdaterad",
+          "version": "2.0",
+          "text": "fakta efter varje svar, valfritt att gissa utan alternativ, färre golf- och vinfrågor och 61 nya frågor för fler i familjen"
+        },
+        {
+          "datum": "2026-11-25",
+          "typ": "uppdaterad",
+          "version": "1.3",
+          "text": "54 nya frågor på svår nivå"
+        },
+        {
+          "datum": "2026-11-09",
+          "typ": "uppdaterad",
+          "version": "1.2",
+          "text": "126 nya frågor på medel och 48 på svår, och spelet minns vilka frågor du redan fått"
+        },
+        {
+          "datum": "2026-11-07",
+          "typ": "ny",
+          "version": "1.1",
+          "text": "frågesport för familjen med 90 frågor på varje nivå"
+        }
+      ]
+    },
+    {
       "id": "backgammon",
       "namn": "Backgammon",
       "kategori": "spel",
