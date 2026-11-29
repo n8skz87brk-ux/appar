@@ -59,7 +59,8 @@ För ett spel görs en provkopia i `/ny/`, t.ex. `/ny/sudoku/`, som provspelas i
 - **1.0.1** – 26 november 2026. Ikonen ligger nu på samma träbricka som de andra spelen i stället för blå botten.
 - **1.0** – 26 november 2026. Första versionen, direkt i drift på Peters begäran: tre nivåer (Lätt 40, Medel 32, Svår 25 givna siffror), varje pussel slumpas fram och kontrolleras så att det har exakt en lösning. Anteckningar, ångra, sudda, ledtråd, valbar felmarkering, timer; pågående spel sparas i telefonen. En twist är planerad till senare, tänkt för paddan.
 
-### Tjugo frågor (`ny/tjugo/`, provkopia)
+### Tjugo frågor (borttagen)
+- **Borttagen** – 29 november 2026. Togs bort från `/ny/` på Peters begäran. Koden finns kvar i git-historiken.
 - **1.0 (prov)** – 12 november 2026. Första versionen: spelet tänker på en person (71 st) eller en stad (32 st) och svarar ja eller nej på frågor som man väljer i en lista (33 frågor om personer, 23 om städer, i hopfällbara grupper). Gissa genom att skriva namnet – hela namnet, efternamn, förnamn eller ett annat namn räcker; finns flera med samma namn frågar spelet vilken. Fel gissning kostar en fråga, ett okänt namn gör det inte. Valbar räknare för hur många som är möjliga kvar. Personer och städer ligger i `SETS` i sidans skript; varje sak har egenskaper som avgör svaren. Kontrollera efter ändringar att alla par går att skilja åt med minst en fråga.
 
 ### Musikquiz 70–90 (`ny/musikquiz/`, provkopia)
@@ -112,3 +113,6 @@ Vid ny version: ändra versionen i `appar.json` (och i `ny/appar.json` om spelet
 - **1.0** – 3 november 2026. Första versionen: ett land visas på kartan, spelaren säger (svensk taligenkänning) eller skriver huvudstaden och sätter en nål där den ligger. 50 poäng för rätt namn (små stavfel godkänns), upp till 50 för nålen räknat efter landets storlek. 165 länder, hela världen eller en världsdel. Länder med flera huvudstäder godkänner alla, med förklarande noter.
 
 Vid ny version: ändra versionen i `appar.json` (och i `ny/appar.json` om spelet provspelas), `huvudstaden/index.html` (startmenyn) och cachenamnet i `huvudstaden/sw.js`, och lägg till en rad här.
+
+### Vem tänker du på? (borttagen)
+- **Borttagen** – 29 november 2026. Versionen med fast lista (`ny/vem/`) togs bort från `/ny/` på Peters begäran. AI-versionen ligger kvar i `ny/vem-ai/` och visas inte på /ny/. Koden finns kvar i git-historiken.
