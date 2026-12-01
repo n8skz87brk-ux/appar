@@ -1,5 +1,5 @@
 {
-  "uppdaterad": "2026-11-29",
+  "uppdaterad": "2026-12-01",
   "kategorier": [
     {
       "id": "idrott",
@@ -24,6 +24,27 @@
       "status": "",
       "efterHemskarm": "Appen fungerar sedan även utan internet på banan.",
       "andringar": []
+    },
+    {
+      "id": "flagg",
+      "namn": "Flaggspelet",
+      "kategori": "spel",
+      "adress": "/flagg/",
+      "ikon": "/flagg/icon-192.png",
+      "knapp": "Öppna spelet",
+      "kort": "Stanna och ta poängen – eller chansa på en svårare flagga?",
+      "text": "Två spelare turas om att gissa flaggor i fem nivåer, från Sverige och USA till Tchad och Tuvalu. Fyra svar att välja på, och ju högre nivå desto mer lika flaggor bland alternativen. Rätt svar: stanna och ta poängen (1, 2, 4, 7 eller 10) eller chansa på nästa nivå. Fel svar: turens poäng är borta. Först till 10, 20 eller 30 poäng vinner. 199 flaggor.",
+      "version": "1.0",
+      "status": "Ny",
+      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
+      "andringar": [
+        {
+          "datum": "2026-12-01",
+          "typ": "ny",
+          "version": "1.0",
+          "text": "flaggspel för två – stanna och ta poängen eller chansa på en svårare flagga"
+        }
+      ]
     },
     {
       "id": "backgammon",
