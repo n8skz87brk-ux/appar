@@ -93,7 +93,7 @@ input[type=text]{font:inherit;padding:12px;border-radius:10px;border:2px solid v
   <div class="board" id="board" hidden></div>
   <p class="goal" id="goal" hidden></p>
   <main class="card" id="card"></main>
-  <p class="ver"><a href="../">&larr; Alla Peters appar</a> · Version 1.0 · 1 december 2026</p>
+  <p class="ver"><a href="../">&larr; Alla Peters appar</a> · Version 1.0.1 · 1 december 2026</p>
 </div>
 
 <script>
@@ -370,13 +370,16 @@ function startScreen(){
     <li>Fel svar: allt du samlat den turen är borta, och turen går över.</li>
   </ul>
   <div class="pts">${[1,2,3,4,5].map(l=>`<span>Nivå ${l}<b>${PTS[l]} p</b></span>`).join("")}</div>
-  <label>Spelare 1<input type="text" id="n0" maxlength="16" value="${esc(st.names[0])}"></label>
-  <label>Spelare 2<input type="text" id="n1" maxlength="16" value="${esc(st.names[1])}"></label>
+  <label>Spelare 1<input type="text" id="n0" maxlength="16" placeholder="Skriv namn" autocomplete="off"></label>
+  <label>Spelare 2<input type="text" id="n1" maxlength="16" placeholder="Skriv namn" autocomplete="off"></label>
+  ${st.names[0]!=="Spelare 1"||st.names[1]!=="Spelare 2"?`<button class="ghost" id="same">Samma som förra gången: ${esc(st.names[0])} och ${esc(st.names[1])}</button>`:""}
   <div><p class="small" style="margin-bottom:6px">Först till</p>
   <div class="seg" id="seg">${[10,20,30].map(t=>`<button data-t="${t}" class="${t===st.target?"on":""}">${t} poäng</button>`).join("")}</div></div>
   <button class="primary" id="go">Starta matchen</button>
   <p class="small">${F.length} flaggor från hela världen. Samma flagga kommer inte två gånger i samma match. Den som börjar turas om från match till match, och den andra spelaren får alltid göra klart sin runda.</p>`;
   let target=st.target;
+  const same=card.querySelector("#same");
+  if(same)same.onclick=()=>{card.querySelector("#n0").value=st.names[0];card.querySelector("#n1").value=st.names[1];same.remove()};
   card.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{target=+b.dataset.t;card.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x===b))});
   card.querySelector("#go").onclick=()=>{
     const names=[0,1].map(i=>card.querySelector("#n"+i).value.trim()||`Spelare ${i+1}`);

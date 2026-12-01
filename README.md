@@ -37,6 +37,7 @@ För ett spel görs en provkopia i `/ny/`, t.ex. `/ny/sudoku/`, som provspelas i
 ## Versioner
 
 ### Flaggspelet (`flagg/`)
+- **1.0.1** – 1 december 2026. Namnrutorna är tomma (platshållare i stället för förifyllt "Spelare 1", som man skrev efter). Förra matchens namn fylls i med knappen *Samma som förra gången*.
 - **1.0** – 1 december 2026. Publicerad direkt på huvudsidan utan provspelning (Peters beslut – justeras efter hand). Fick föremål i `SAKER` (två bordsflaggor i ställ). `/ny/flagg/` skickar vidare hit.
 - **1.0 (prov)** – 1 december 2026. Första versionen: två spelare på samma skärm. 199 flaggor (FN-länderna plus Kosovo, Taiwan, Vatikanstaten, England, Skottland och Wales) indelade i fem nivåer. En tur börjar på nivå 1; rätt svar ger valet att stanna och ta poängen (1–2–4–7–10) eller chansa på nästa nivå, fel svar nollar turen. Fyra svarsalternativ – på nivå 3–5 väljs förväxlingsbara flaggor (`LOOKALIKE`) och länder i samma världsdel. Efter svaret visas världsdel, huvudstad och vilka flaggor den liknar. Först till 10, 20 eller 30; den andra spelaren gör alltid klart rundan, lika ger en extra runda. Ingen flagga upprepas i en match, den som börjar växlar mellan matcherna, pågående match sparas i telefonen. Flaggorna visas som emoji (bra på iPhone/iPad/Mac, inte i Windows). Ikonen: två bordsflaggor i ställ på träbricka; 
 
