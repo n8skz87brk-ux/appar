@@ -36,6 +36,9 @@ För ett spel görs en provkopia i `/ny/`, t.ex. `/ny/sudoku/`, som provspelas i
 
 ## Versioner
 
+### Flaggspelet (`ny/flagg/`)
+- **1.0 (prov)** – 1 december 2026. Första versionen: två spelare på samma skärm. 199 flaggor (FN-länderna plus Kosovo, Taiwan, Vatikanstaten, England, Skottland och Wales) indelade i fem nivåer. En tur börjar på nivå 1; rätt svar ger valet att stanna och ta poängen (1–2–4–7–10) eller chansa på nästa nivå, fel svar nollar turen. Fyra svarsalternativ – på nivå 3–5 väljs förväxlingsbara flaggor (`LOOKALIKE`) och länder i samma världsdel. Efter svaret visas världsdel, huvudstad och vilka flaggor den liknar. Först till 10, 20 eller 30; den andra spelaren gör alltid klart rundan, lika ger en extra runda. Ingen flagga upprepas i en match, den som börjar växlar mellan matcherna, pågående match sparas i telefonen. Flaggorna visas som emoji (bra på iPhone/iPad/Mac, inte i Windows). Ikonen: två bordsflaggor i ställ på träbricka; föremål i `SAKER` läggs till när spelet flyttas till huvudsidan.
+
 ### Backgammon (`backgammon/`)
 - **1.1** – 29 november 2026. Flyttad från `/ny/backgammon/` till huvudsidan. Fick ett föremål i `SAKER` (uppslaget bräde med pjäser och två tärningar); ikonen är oförändrad.
 - **1.1 (prov)** – 29 november 2026. Demo-omgång (*Visa hur man spelar* i menyn): ett styrt parti i 13 steg med bestämda tärningar (`DEMO` i skriptet). Spelaren gör dragen själv – bara det tänkta draget går att göra – och visas hem, riktning, port, utslag, vallen och att datorn inte kommer in. Spetsarnas nummer syns under demon. Demon sparas inte; efteråt kan man spela vidare mot datorn från samma ställning eller börja nytt. Ett pågående parti ligger kvar om man avslutar demon.
