@@ -37,6 +37,7 @@ För ett spel görs en provkopia i `/ny/`, t.ex. `/ny/sudoku/`, som provspelas i
 ## Versioner
 
 ### Fia med knuff (`ny/fia/`, provkopia)
+- **1.0.1 (prov)** – 4 december 2026. Rutan Nytt spel lägger sig över hela skärmen i stället för bara över brädet – på telefonen hamnade knappen Starta utanför och gick inte att nå.
 - **1.0 (prov)** – 4 december 2026. Första versionen: klassiska Fia på ett 11×11-bräde med 40 rutor runt, fyra rutor in mot mål per färg. 2–4 spelare; varje färg är människa, dator eller av. Sexa (valbart: 1 eller 6) för att flytta ut, tre försök när ingen pjäs är ute, knuff skickar hem motståndaren, egen pjäs blockerar, exakt slag in i mål, sexa ger ett slag till (valbart). Ett enda möjligt drag görs automatiskt. Datorn väljer drag med en enkel bedömning (knuff, mål, ut ur boet, säkra rutor, hot från pjäser 1–6 steg bakom). Pågående spel sparas i telefonen. Saknar ännu föremål i `SAKER`; ikonen är ett eget ritat Fia-bräde med tärning på träbricka.
 
 ### Flaggspelet (`flagg/`)

@@ -16,10 +16,16 @@
       "knapp": "Öppna spelet",
       "kort": "Klassiska Fia för 2–4 spelare – mot varandra eller mot datorn.",
       "text": "Fia med knuff på riktigt bräde: slå en sexa för att komma ut, gå ett varv och in i mål – och knuffa hem den som står i vägen. 2–4 spelare, varje färg kan vara människa eller dator. Valbart om både 1 och 6 räcker för att komma ut och om sexa ger ett slag till. Pågående spel sparas.",
-      "version": "1.0 (prov)",
+      "version": "1.0.1 (prov)",
       "status": "Ny, under provspelning",
       "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
       "andringar": [
+        {
+          "datum": "2026-12-04",
+          "typ": "uppdaterad",
+          "version": "1.0.1",
+          "text": "startrutan syns hela på telefonen"
+        },
         {
           "datum": "2026-12-04",
           "typ": "ny",
