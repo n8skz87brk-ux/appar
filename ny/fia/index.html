@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Fia med knuff för 2–4 spelare, människor eller dator.">
+<meta name="theme-color" content="#7a4a26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fia">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<script data-goatcounter="https://ekvardt.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<title>Fia med knuff</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lekfull spelkväll vid köksbordet
+IDEA: ett gammalt Fia-bräde i en trälåda
+PICTURE: själva brädet, stort, med glansiga pjäser och en riktig tärning
+COLOUR/TYPE: valnöt, gräddvitt bräde, de fyra klassiska Fia-färgerna; Baloo 2 + Nunito
+LAYOUT: brädet först, panel bredvid på bred skärm, under på smal */
+:root{color-scheme:light dark;--bg:light-dark(#dcc7a5,#211811);--ink:light-dark(#2b1d12,#f3e8d8);--card:light-dark(#fbf5ea,#33261c);--line:light-dark(#d3bf9e,#4d3a2b);--muted:light-dark(#6d5a48,#c4b29c);--btn:light-dark(#2b1d12,#f3e8d8);--btnInk:light-dark(#fbf5ea,#2b1d12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #1f5fbf;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{max-width:1180px;margin:0 auto;padding:14px max(4vw,14px) 0;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(32px,5vw,46px)}
+.top span{color:var(--muted);font-size:14px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padding:12px max(4vw,14px) 28px;max-width:1180px;margin:0 auto;align-items:start}
+.boardbox{position:relative;background:linear-gradient(135deg,#b07843,#7a4a26 60%,#5a3418);padding:clamp(8px,1.6vw,16px);border-radius:18px;box-shadow:0 18px 40px -18px #000a,inset 0 1px 0 #ffffff40;width:max(min(100%,300px),min(100%,calc(100svh - 110px)));margin-inline:auto}
+.boardbox.knuff{animation:knuff .35s}
+@keyframes knuff{25%{transform:translateX(-5px) rotate(-.6deg)}60%{transform:translateX(4px) rotate(.4deg)}}
+#board{display:block;width:100%;aspect-ratio:1;border-radius:10px;background:#f7efdd;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pc{transition:transform .12s}
+.pc.mv{cursor:pointer}
+.ring{fill:transparent;stroke:#2b1d12;stroke-width:.7;stroke-dasharray:2 1.3;animation:spin 3s linear infinite}
+@keyframes spin{to{stroke-dashoffset:-20}}
+.tg{opacity:.55;cursor:pointer}
+.setup{position:absolute;inset:0;display:grid;place-items:center;background:#2b1d12c4;border-radius:18px;padding:12px;z-index:2}
+.setup[hidden]{display:none}
+.setup .card{max-width:420px;width:100%;max-height:100%;overflow:auto}
+.setup h2{font-size:32px}
+.sm{font-size:14px;color:var(--muted);margin:4px 0 12px}
+.who{display:grid;gap:8px;margin-bottom:12px}
+.who div{display:flex;align-items:center;gap:10px}
+.who b{width:3.4em}
+.seg{display:flex;flex:1;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;min-height:42px;border:0;background:transparent;color:var(--ink);font-size:14px;padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnInk);font-weight:700}
+.opt{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px}
+.opt input{width:22px;height:22px;accent-color:#2b1d12}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.err{color:#c0392b;font-size:14px;margin:8px 0 0;min-height:1.2em}
+.win{text-align:center}
+.win .chip{width:64px;height:64px;margin:0 auto 10px}
+</style>
+<header class="top"><h1>Fia med knuff</h1><span>2–4 spelare · människor eller dator</span></header>
+
+<main class="game">
+<div class="boardbox" id="box">
+<svg id="board" viewBox="0 0 110 110" role="img" aria-label="Fia-bräde"><g id="bg"></g><g id="pcs"></g></svg>
+<div class="setup" id="setup"><div class="card">
+<h2>Nytt spel</h2>
+<p class="sm">Välj vem som spelar varje färg. Minst två måste vara med.</p>
+<div class="who" id="who"></div>
+<label class="opt"><input type="checkbox" id="o16"> Ut ur boet på både 1 och 6</label>
+<label class="opt"><input type="checkbox" id="o6" checked> Sexa ger ett slag till</label>
+<div class="row"><button class="btn" id="start">Starta</button><button class="btn alt" id="resume" hidden>Fortsätt spelet</button></div>
+<p class="err" id="err"></p>
+</div></div>
+<div class="setup" id="win" hidden><div class="card win">
+<div class="chip" id="winChip"></div><h2 id="winT"></h2><p class="sm" id="winP"></p>
+<div class="row" style="justify-content:center"><button class="btn" id="again">Nytt spel</button></div>
+</div></div>
+</div>
+
+<style>
+.panel{display:grid;gap:14px}
+.card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 6px 18px -10px #0006}
+.turn{display:flex;align-items:center;gap:12px}
+.chip{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:inset -3px -4px 0 #0003,0 2px 4px #0004}
+.turn .big{font-size:28px}
+.turn small{display:block;color:var(--muted);font-size:14px}
+.dicerow{display:flex;align-items:center;gap:16px;margin-top:14px}
+#die{width:84px;height:84px;flex:none;border:0;padding:0;background:none;border-radius:18px}
+#die:disabled{cursor:default}
+#die svg{width:100%;height:100%;display:block}
+#die.roll svg{animation:shake .5s}
+@keyframes shake{25%{transform:rotate(-18deg) scale(.92)}50%{transform:rotate(14deg)}75%{transform:rotate(-8deg) scale(1.05)}}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--btn);color:var(--btnInk);font-weight:700;font-size:17px}
+.btn:disabled{opacity:.3;cursor:default}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+#msg{margin:12px 0 0;min-height:3em}
+.score{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:15px}
+.score li{display:flex;align-items:center;gap:8px}
+.score .chip{width:16px;height:16px}
+.score span{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.score li.now{font-weight:700}
+@media(max-width:820px){.game{grid-template-columns:minmax(0,1fr)}.boardbox{width:max(min(100%,300px),min(100%,calc(100svh - 250px)))}}
+</style>
+<aside class="panel">
+<div class="card">
+<div class="turn"><div class="chip" id="tChip"></div><div><div class="big" id="tName">–</div><small id="tWho"></small></div></div>
+<div class="dicerow"><button id="die" aria-label="Slå tärningen"></button><button class="btn" id="rollBtn">Slå</button></div>
+<p id="msg" aria-live="polite"></p>
+</div>
+<div class="card"><ul class="score" id="score"></ul></div>
+<button class="btn alt" id="newBtn">Nytt spel</button>
+</aside>
+</main>
+
+<style>
+.rules{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px) 40px}
+.rules .card{max-width:760px}
+.rules h2{font-size:26px;margin-bottom:6px}
+.rules ul{margin:0;padding-left:1.2em}
+.rules li{margin:4px 0}
+.ver{color:var(--muted);font-size:13px;margin-top:14px}
+</style>
+<section class="rules"><div class="card">
+<h2>Så spelar du</h2>
+<ul>
+<li>Alla pjäser börjar i boet. Du behöver en sexa för att flytta ut en pjäs till din startruta (eller 1 eller 6, om du valt det).</li>
+<li>Har du inga pjäser ute får du slå tre gånger för att komma ut.</li>
+<li>Pjäserna går medsols ett varv och sedan in på den egna färgade raden mot mitten.</li>
+<li><b>Knuff:</b> landar du på en motståndares pjäs skickas den hem till sitt bo.</li>
+<li>Du kan inte landa på en egen pjäs. In i mål måste du gå på exakt rätt antal.</li>
+<li>Sexa ger ett slag till. Den som först får alla fyra i mål vinner.</li>
+<li>Tryck på tärningen (eller mellanslag) för att slå, och på en markerad pjäs för att flytta. Finns bara ett drag görs det automatiskt.</li>
+</ul>
+<p class="ver"><a href="../" style="color:inherit">&larr; Alla Peters appar</a> · Version 1.0 (prov) · 4 december 2026 · Pågående spel sparas i telefonen.</p>
+</div></section>
+
+<script>
+{
+const C=[{n:'Röd',c:'#d62828',l:'#f7c1bd',d:'#7d1010',h:'#ff9a90'},{n:'Blå',c:'#1f5fbf',l:'#bcd3f3',d:'#0d2f66',h:'#8ab8ff'},{n:'Gul',c:'#efb100',l:'#fbe7a6',d:'#8a6200',h:'#ffe58a'},{n:'Grön',c:'#2a9d4a',l:'#bfe6c8',d:'#11552a',h:'#8be8a5'}];
+const TRACK=[[0,4],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[4,0],[5,0],[6,0],[6,1],[6,2],[6,3],[6,4],[7,4],[8,4],[9,4],[10,4],[10,5],[10,6],[9,6],[8,6],[7,6],[6,6],[6,7],[6,8],[6,9],[6,10],[5,10],[4,10],[4,9],[4,8],[4,7],[4,6],[3,6],[2,6],[1,6],[0,6],[0,5]];
+const START=[0,10,20,30];
+const HOME=[[[1,5],[2,5],[3,5],[4,5]],[[5,1],[5,2],[5,3],[5,4]],[[9,5],[8,5],[7,5],[6,5]],[[5,9],[5,8],[5,7],[5,6]]];
+const NEST=[[[1,1],[2,1],[1,2],[2,2]],[[8,1],[9,1],[8,2],[9,2]],[[8,8],[9,8],[8,9],[9,9]],[[1,8],[2,8],[1,9],[2,9]]];
+const GOAL=[[52.3,55],[55,52.3],[57.7,55],[55,57.7]];
+const GOFF=[[-1.1,-1.3],[1.1,-1.3],[-1.1,1.3],[1.1,1.3]];
+const PIPS={1:[[50,50]],2:[[30,30],[70,70]],3:[[30,30],[50,50],[70,70]],4:[[30,30],[70,30],[30,70],[70,70]],5:[[30,30],[70,30],[50,50],[30,70],[70,70]],6:[[30,27],[70,27],[30,50],[70,50],[30,73],[70,73]]};
+const TYPES=[['human','Människa'],['cpu','Dator'],['off','Av']];
+const $=id=>document.getElementById(id);
+const ctr=([x,y])=>[x*10+5,y*10+5];
+let S=null,timer=null,busy=false;
+let cfg={types:['human','cpu','human','off'],out16:false,six:true};
+try{const c=JSON.parse(localStorage.getItem('fia-cfg'));if(c&&c.types)cfg=c}catch(e){}
+const save=()=>{try{localStorage.setItem('fia-spel',JSON.stringify(S))}catch(e){}};
+
+function buildBoard(){
+  let h='<defs>'+C.map((c,i)=>`<radialGradient id="g${i}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${c.h}"/><stop offset=".55" stop-color="${c.c}"/><stop offset="1" stop-color="${c.d}"/></radialGradient>`).join('')+'</defs>';
+  [[0,0],[70,0],[70,70],[0,70]].forEach(([x,y],q)=>{
+    h+=`<rect x="${x+2}" y="${y+2}" width="36" height="36" rx="7" fill="${C[q].c}"/><rect x="${x+6}" y="${y+6}" width="28" height="28" rx="5" fill="${C[q].l}"/>`;
+    NEST[q].forEach(n=>{const[cx,cy]=ctr(n);h+=`<circle cx="${cx}" cy="${cy}" r="4.2" fill="#fff" fill-opacity=".6" stroke="${C[q].d}" stroke-opacity=".4" stroke-width=".5"/>`});
+  });
+  TRACK.forEach((t,k)=>{const[cx,cy]=ctr(t),s=START.indexOf(k);h+=`<circle cx="${cx}" cy="${cy}" r="4.3" fill="${s>=0?C[s].c:'#fffdf7'}" stroke="${s>=0?C[s].d:'#b89c74'}" stroke-width=".55"/>`;
+    if(s>=0)h+=`<path d="M${cx-1.4} ${cy-1.8}L${cx+1.4} ${cy}L${cx-1.4} ${cy+1.8}" fill="none" stroke="#fff" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round" transform="rotate(${[0,90,180,270][s]} ${cx} ${cy})" opacity=".85"/>`});
+  HOME.forEach((hm,q)=>hm.forEach(c=>{const[cx,cy]=ctr(c);h+=`<circle cx="${cx}" cy="${cy}" r="4.3" fill="${C[q].l}" stroke="${C[q].c}" stroke-width=".8"/>`}));
+  [[[50,50],[50,60]],[[50,50],[60,50]],[[60,50],[60,60]],[[50,60],[60,60]]].forEach((t,q)=>h+=`<polygon points="${t[0]} ${t[1]} 55,55" fill="${C[q].c}" stroke="#fff" stroke-width=".4"/>`);
+  $('bg').innerHTML=h;
+}
+
+function pos(pl,i,p){if(p<0)return ctr(NEST[pl][i]);if(p<40)return ctr(TRACK[(START[pl]+p)%40]);if(p<44)return ctr(HOME[pl][p-40]);const g=GOAL[pl];return[g[0]+GOFF[i][0],g[1]+GOFF[i][1]]}
+const abs=(pl,p)=>p>=0&&p<40?(START[pl]+p)%40:-1;
+const canOut=d=>d===6||(S.out16&&d===1);
+const active=q=>S.types[q]!=='off';
+
+function moves(pl,d){const P=S.p[pl],r=[];
+  P.forEach((p,i)=>{let t;
+    if(p<0){if(!canOut(d)||r.some(m=>m.from<0))return;t=0}
+    else{if(p===44)return;t=p+d;if(t>44)return}
+    if(t<44&&P.some((q,j)=>j!==i&&q===t))return;
+    r.push({i,from:p,t})});
+  return r}
+function victim(pl,t){if(t>=40)return null;const a=abs(pl,t);
+  for(let q=0;q<4;q++){if(q===pl||!active(q))continue;const j=S.p[q].findIndex(p=>abs(q,p)===a);if(j>=0)return{q,j}}return null}
+function threat(pl,a){let n=0;
+  for(let q=0;q<4;q++){if(q===pl||!active(q))continue;
+    S.p[q].forEach(p=>{if(p<0||p>39)return;const dist=(a-abs(q,p)+40)%40;if(dist>=1&&dist<=6&&p+dist<=39)n++});
+    if(a===START[q]&&S.p[q].some(p=>p<0))n++}
+  return n}
+function score(pl,m){let s=m.t*.2;const v=victim(pl,m.t);
+  if(v)s+=80+S.p[v.q][v.j]*1.5;
+  if(m.t===44)s+=55;if(m.from<0)s+=45;if(m.t>=40&&m.from<40)s+=35;
+  if(m.t<40)s-=threat(pl,abs(pl,m.t))*25;
+  if(m.from>=0&&m.from<40)s+=threat(pl,abs(pl,m.from))*18;
+  return s+Math.random()*3}
+
+function drawDie(n){const c=C[S?S.turn:0];
+  $('die').innerHTML=`<svg viewBox="0 0 100 100"><rect x="7" y="9" width="88" height="88" rx="18" fill="#0003"/><rect x="4" y="4" width="88" height="88" rx="18" fill="#fffdf7" stroke="${c.c}" stroke-width="5"/>${(PIPS[n]||[]).map(([x,y])=>`<circle cx="${x-2}" cy="${y-2}" r="8" fill="#2b1d12"/>`).join('')}</svg>`}
+
+function render(){
+  const pl=S.turn,human=S.types[pl]==='human',showMv=S.phase==='move'&&human;let h='';
+  if(showMv)S.mv.forEach(m=>{const[x,y]=pos(pl,m.i,m.t);h+=`<circle class="tg" cx="${x}" cy="${y}" r="2.2" fill="${C[pl].c}" data-q="${pl}" data-i="${m.i}"/>`});
+  const order=[0,1,2,3].filter(q=>active(q)&&q!==pl).concat([pl]);
+  order.forEach(q=>S.p[q].forEach((p,i)=>{const[x,y]=pos(q,i,p),sc=p===44?.34:1,mv=showMv&&q===pl&&S.mv.some(m=>m.i===i);
+    h+=`<g class="pc${mv?' mv':''}" data-q="${q}" data-i="${i}" transform="translate(${x} ${y}) scale(${sc})">${mv?'<circle class="ring" r="5.3"/>':''}<ellipse cx=".7" cy="1.9" rx="3.5" ry="1.7" fill="#0005"/><circle r="3.6" fill="url(#g${q})" stroke="${C[q].d}" stroke-width=".35"/><circle cx="-1" cy="-1.2" r="1.1" fill="#fff" fill-opacity=".55"/></g>`}));
+  $('pcs').innerHTML=h;
+  $('tChip').style.background=C[pl].c;
+  $('tName').textContent=C[pl].n;
+  $('tWho').textContent=S.phase==='over'?'vann spelet':human?'din tur':'datorn tänker…';
+  const canRoll=S.phase==='roll'&&human&&!busy;
+  $('rollBtn').disabled=!canRoll;$('die').disabled=!canRoll;
+  if(!busy)drawDie(S.die);
+  $('msg').textContent=S.msg;
+  $('score').innerHTML=[0,1,2,3].filter(active).map(q=>{const g=S.p[q].filter(p=>p===44).length,n=S.p[q].filter(p=>p<0).length;
+    return `<li class="${q===pl?'now':''}"><i class="chip" style="background:${C[q].c}"></i>${C[q].n} · ${S.types[q]==='cpu'?'dator':'människa'}<span>${g} i mål, ${n} i bo</span></li>`}).join('');
+}
+
+function step(){render();clearTimeout(timer);if(S.phase==='over')return;
+  if(S.types[S.turn]==='cpu'){
+    if(S.phase==='roll')timer=setTimeout(roll,700);
+    else if(S.phase==='move')timer=setTimeout(()=>{let best=null,bs=-1e9;S.mv.forEach(m=>{const s=score(S.turn,m);if(s>bs){bs=s;best=m}});go(best)},650);
+  }}
+
+function roll(){if(!S||S.phase!=='roll'||busy)return;busy=true;render();
+  const d=$('die');d.classList.remove('roll');void d.offsetWidth;d.classList.add('roll');
+  let k=0;const spin=setInterval(()=>{drawDie(1+Math.floor(Math.random()*6));if(++k>5){clearInterval(spin);busy=false;settle(1+Math.floor(Math.random()*6))}},70)}
+
+function settle(d){S.die=d;const pl=S.turn,nm=C[pl].n,human=S.types[pl]==='human';
+  S.mv=moves(pl,d);
+  if(S.mv.length){S.phase='move';
+    S.msg=human?(S.mv.length===1?`Du slog ${d}.`:`Du slog ${d}. Tryck på en markerad pjäs.`):`${nm} slog ${d}.`;
+    save();
+    if(human&&S.mv.length===1){render();clearTimeout(timer);timer=setTimeout(()=>go(S.mv[0]),550);return}
+    step();return}
+  const allHome=S.p[pl].every(p=>p<0||p===44);
+  if(allHome&&S.tries<2){S.tries++;S.msg=`${nm} slog ${d} – behöver ${S.out16?'1 eller 6':'en sexa'} för att komma ut. Försök ${S.tries+1} av 3.`;save();step();return}
+  S.msg=`${nm} slog ${d} – inget drag möjligt.`;S.phase='wait';render();
+  timer=setTimeout(()=>{d===6&&S.six?again(pl,''):next('')},1100)}
+
+function go(m){if(!m||S.phase!=='move')return;S.phase='anim';const pl=S.turn,path=[];
+  if(m.from<0)path.push(0);else for(let x=m.from+1;x<=m.t;x++)path.push(x);
+  let k=0;const tick=()=>{S.p[pl][m.i]=path[k++];render();if(k<path.length)timer=setTimeout(tick,130);else land(pl,m)};tick()}
+
+function land(pl,m){let msg='';const v=victim(pl,m.t);
+  if(v){S.p[v.q][v.j]=-1;msg=`Knuff! ${C[pl].n} skickar hem en ${C[v.q].n.toLowerCase()} pjäs.`;const b=$('box');b.classList.remove('knuff');void b.offsetWidth;b.classList.add('knuff')}
+  if(m.t===44)msg+=(msg?' ':'')+`${C[pl].n} fick in en pjäs i mål.`;
+  if(S.p[pl].every(p=>p===44)){S.phase='over';S.order=[pl];S.msg=`${C[pl].n} vinner!`;save();render();showWin(pl);return}
+  render();
+  timer=setTimeout(()=>{S.die===6&&S.six?again(pl,msg):next(msg)},350)}
+
+function again(pl,msg){S.phase='roll';S.tries=0;S.mv=[];S.msg=(msg?msg+' ':'')+`Sexa – ${C[pl].n.toLowerCase()} slår igen.`;save();step()}
+function next(msg){let t=S.turn;do t=(t+1)%4;while(!active(t));
+  S.turn=t;S.phase='roll';S.tries=0;S.mv=[];
+  S.msg=(msg?msg+' ':'')+(S.types[t]==='human'?`${C[t].n}: tryck på tärningen.`:'');save();step()}
+
+function showWin(pl){$('winChip').style.background=C[pl].c;$('winT').textContent=`${C[pl].n} vinner!`;
+  const rest=[0,1,2,3].filter(q=>active(q)&&q!==pl).map(q=>`${C[q].n} ${S.p[q].filter(p=>p===44).length}`).join(', ');
+  $('winP').textContent=`I mål för de andra: ${rest}.`;$('win').hidden=false}
+
+function drawWho(){$('who').innerHTML=C.map((c,q)=>`<div><i class="chip" style="background:${c.c}"></i><b>${c.n}</b><span class="seg">${TYPES.map(([v,l])=>`<button data-q="${q}" data-v="${v}" aria-pressed="${cfg.types[q]===v}">${l}</button>`).join('')}</span></div>`).join('');
+  $('o16').checked=cfg.out16;$('o6').checked=cfg.six}
+function showSetup(){clearTimeout(timer);drawWho();$('err').textContent='';$('win').hidden=true;
+  $('resume').hidden=!(S&&S.phase!=='over');$('setup').hidden=false}
+
+function newGame(){const act=[0,1,2,3].filter(q=>cfg.types[q]!=='off');
+  if(act.length<2){$('err').textContent='Minst två färger måste vara med.';return}
+  if(!act.some(q=>cfg.types[q]==='human')&&!$('err').dataset.ok){$('err').textContent='Bara datorer? Tryck Starta igen så får de spela mot varandra.';$('err').dataset.ok=1;return}
+  delete $('err').dataset.ok;
+  try{localStorage.setItem('fia-cfg',JSON.stringify(cfg))}catch(e){}
+  const t=act[Math.floor(Math.random()*act.length)];
+  S={types:[...cfg.types],out16:cfg.out16,six:cfg.six,p:[0,1,2,3].map(()=>[-1,-1,-1,-1]),turn:t,die:6,phase:'roll',tries:0,mv:[],order:[],
+    msg:`${C[t].n} börjar (lottat).`+(cfg.types[t]==='human'?' Tryck på tärningen.':'')};
+  save();$('setup').hidden=true;step()}
+
+$('who').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;cfg.types[+b.dataset.q]=b.dataset.v;drawWho()});
+$('o16').addEventListener('change',e=>cfg.out16=e.target.checked);
+$('o6').addEventListener('change',e=>cfg.six=e.target.checked);
+$('start').addEventListener('click',newGame);
+$('resume').addEventListener('click',()=>{$('setup').hidden=true;if(['anim','wait'].includes(S.phase)){S.phase='roll';next('')}else step()});
+$('again').addEventListener('click',showSetup);
+$('newBtn').addEventListener('click',showSetup);
+const humanRoll=()=>{if(S&&S.types[S.turn]==='human'&&$('setup').hidden)roll()};
+$('rollBtn').addEventListener('click',humanRoll);
+$('die').addEventListener('click',humanRoll);
+document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.target.closest('button,input')){e.preventDefault();humanRoll()}});
+$('board').addEventListener('click',e=>{const g=e.target.closest('[data-i]');
+  if(!g||!S||S.phase!=='move'||S.types[S.turn]!=='human'||+g.dataset.q!==S.turn)return;
+  const m=S.mv.find(m=>m.i===+g.dataset.i);if(m){clearTimeout(timer);go(m)}});
+
+buildBoard();
+try{const s=JSON.parse(localStorage.getItem('fia-spel'));if(s&&s.p&&s.types){S=s;if(['anim','wait'].includes(S.phase)){S.phase='roll';S.mv=[]}}}catch(e){}
+if(S){render();if(S.phase==='over')showWin(S.order[0]);else showSetup()}
+else{S={types:cfg.types.slice(),out16:false,six:true,p:[0,1,2,3].map(()=>[-1,-1,-1,-1]),turn:0,die:6,phase:'over',tries:0,mv:[],order:[],msg:'Välj spelare och tryck Starta.'};render();$('tWho').textContent='';S=null;showSetup()}
+}
+</script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body></html>
