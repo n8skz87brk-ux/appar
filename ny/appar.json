@@ -16,10 +16,16 @@
       "knapp": "Öppna spelet",
       "kort": "Kortspel för två om glasyrer och brännugnar – mot datorn eller varandra.",
       "text": "Fyll de två brännugnarna med glasyrbitar i sex färger. När en ugn har alla sex glasyrer bränns den, och den som har flest bitar på sin hylla väljer först. Samla färger på paletten – de sista platserna är värda mest. Spela mot datorn eller två på samma skärm. Pågående spel sparas.",
-      "version": "1.0 (prov)",
+      "version": "1.1 (prov)",
       "status": "Ny, under provspelning",
       "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
       "andringar": [
+        {
+          "datum": "2026-12-16",
+          "typ": "fix",
+          "version": "1.1",
+          "text": "Svart skärm vid start åtgärdad; namnfälten är tomma i stället för förifyllda"
+        },
         {
           "datum": "2026-12-16",
           "typ": "ny",

@@ -71,6 +71,7 @@ h1{font-size:36px;line-height:1.05;margin:0;font-weight:800}
 .btn.g{background:#ffffff1c;color:var(--ink)}
 .sq{width:44px;padding:0;font-size:22px}
 .ov{position:fixed;inset:0;background:#120b08e8;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9;overflow:auto}
+.ov[hidden]{display:none}
 .ov.sheet{align-items:flex-end;background:#120b0870}
 .ov.solid{background:var(--bg)}
 .box{background:var(--pan);border-radius:22px;padding:22px;max-width:540px;width:100%;box-shadow:0 20px 50px #000a;margin:auto}
@@ -101,7 +102,7 @@ input{font:inherit;font-size:16px;min-height:44px;width:100%;border-radius:10px;
 
 <script>
 {
-const VER='<p class="ver"><a href="/ny/">&larr; Provspelen</a> · Version 1.0 (prov) · 16 december 2026 · Pågående spel sparas i telefonen.</p>';
+const VER='<p class="ver"><a href="/ny/">&larr; Provspelen</a> · Version 1.1 (prov) · 16 december 2026 · Pågående spel sparas i telefonen.</p>';
 const G=[
  {n:'Kobolt',c:'#2457c5',l:'#7aa3ff'},
  {n:'Celadon',c:'#76b496',l:'#c8ecd9'},
@@ -279,7 +280,7 @@ function startHtml(){
  return `<div class="box"><div class="hero">${G.map((g,c)=>bowl(c,50)).join('')}</div><h2>Glasyr</h2>
  <p>Ett kortspel för två om glasyrer och brännugnar. Fyll ugnarna – när en ugn har alla sex glasyrer bränns den, och den som har flest bitar på sin hylla väljer först.</p>
  <div class="col"><button class="btn" data-a="ai">Spela mot datorn</button></div>
- <div class="two"><label for="n1">Spelare 1</label><input id="n1" value="${esc(nm[0])}" autocomplete="off"><label for="n2">Spelare 2</label><input id="n2" value="${esc(nm[1])}" autocomplete="off"><button class="btn" data-a="pv">Två spelare på samma skärm</button></div>
+ <div class="two"><label for="n1">Spelare 1</label><input id="n1" value="${nm[0]==='Spelare 1'?'':esc(nm[0])}" placeholder="Skriv namn" autocomplete="off"><label for="n2">Spelare 2</label><input id="n2" value="${nm[1]==='Spelare 2'?'':esc(nm[1])}" placeholder="Skriv namn" autocomplete="off"><button class="btn" data-a="pv">Två spelare på samma skärm</button></div>
  <div class="row">${S&&S.phase!=='over'?'<button class="btn g" data-a="close">Tillbaka till spelet</button>':''}<button class="btn g" data-a="rules">Så spelar man</button></div>${VER}</div>`;
 }
 const rulesHtml=()=>`<div class="box"><h2>Så spelar man</h2><ol>
