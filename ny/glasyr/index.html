@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Glasyr – kortspel för två om glasyrer och brännugnar.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#231915">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glasyr">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<script data-goatcounter="https://ekvardt.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<title>Glasyr</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#231915;--pan:#33251e;--ink:#f6ecdf;--dim:#cdb9a7;--emb:#ff8b3d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--emb);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:760px;margin:0 auto;padding-bottom:28px}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px 2px;padding-top:max(14px,env(safe-area-inset-top,0px))}
+h1{font-size:36px;line-height:1.05;margin:0;font-weight:800}
+#st{flex:1;color:var(--dim);font-size:14px}
+.mb{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #fff3;background:var(--pan)}
+#msg{margin:2px 16px 0;min-height:22px;color:var(--dim);font-size:14px}
+.pl{margin:8px 16px;padding:10px 12px;border-radius:16px;background:var(--pan);border:2px solid transparent}
+.pl.act{border-color:var(--emb)}
+.pn{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;font-size:14px;color:var(--dim)}
+.pn b{color:var(--ink);font-size:17px}
+.pn strong{color:var(--ink)}
+.riv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:6px}
+.slot{height:42px;border-radius:10px;background:#0003;border:1px dashed #fff3;display:grid;place-items:center;position:relative}
+.slot i{position:absolute;top:1px;left:5px;font-style:normal;font-size:13px;color:var(--dim)}
+#kilns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:6px 16px}
+.kiln{background:linear-gradient(#73402b,#4a2418);border-radius:48% 48% 16px 16px/64px 64px 16px 16px;padding:20px 8px 8px;box-shadow:inset 0 -6px 0 #0004,0 8px 22px #0007;display:grid;gap:6px}
+.kh{text-align:center;font-weight:600;font-size:15px}
+.dots{display:flex;justify-content:center;gap:5px}
+.dots i{width:11px;height:11px;border-radius:50%;border:1px solid #fff6}
+.zone{min-height:64px;width:100%;border-radius:12px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px 6px;padding:18px 4px 6px;position:relative;border:2px solid transparent;background:none}
+.zone em{position:absolute;top:2px;left:8px;right:8px;font-style:normal;font-size:13px;color:#f6ecdfdd;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shelf{background:linear-gradient(#0000 72%,#8d5c3b 72%,#6b4128)}
+.fire{min-height:86px;background:radial-gradient(ellipse at 50% 105%,#ffd27a,#f26b1d 38%,#7a2410 72%,#2a0e08)}
+.fire em{color:#fff3e0}
+.zone.ok{border:2px dashed #ffe08a;animation:pu 1.4s infinite}
+@keyframes pu{50%{box-shadow:0 0 0 5px #ffe08a33}}
+.st{position:relative;display:inline-grid;place-items:center}
+.st b{position:absolute;right:-6px;bottom:-3px;background:#1a110d;color:#fff;font-size:13px;border-radius:9px;padding:0 5px;line-height:18px}
+.bw{display:block}
+#bar{margin:8px 16px;padding:10px 12px;border-radius:14px;background:#0004;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-height:64px}
+.selr{display:flex;align-items:center;gap:8px}
+.hint{flex:1 1 180px;font-size:14px;color:var(--dim)}
+#hand{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}
+.cd{flex:1 1 92px;max-width:124px;min-height:98px;border-radius:14px;border:2px solid #fff2;background:linear-gradient(#3d2d25,#2a1e18);display:grid;justify-items:center;align-content:center;gap:2px;position:relative;padding:10px 4px 6px;transition:transform .15s}
+.cd span{font-size:13px;color:var(--dim)}
+.cd b{position:absolute;top:5px;right:9px;font-size:16px}
+.cd.on{border-color:var(--emb);background:linear-gradient(#5e3c29,#3b2619);transform:translateY(-4px)}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--emb);color:#2a1205;font-weight:600}
+.btn.g{background:#ffffff1c;color:var(--ink)}
+.sq{width:44px;padding:0;font-size:22px}
+.ov{position:fixed;inset:0;background:#120b08e8;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9;overflow:auto}
+.ov.sheet{align-items:flex-end;background:#120b0870}
+.ov.solid{background:var(--bg)}
+.box{background:var(--pan);border-radius:22px;padding:22px;max-width:540px;width:100%;box-shadow:0 20px 50px #000a;margin:auto}
+.sheet .box{margin:auto auto 0}
+.box h2{font-size:34px;line-height:1.05;margin:0 0 10px}
+.box p{margin:0 0 14px;color:var(--dim)}
+.box ol{padding-left:20px;margin:0 0 12px}
+.box li{margin-bottom:8px}
+.col{display:grid;gap:10px}
+.two{display:grid;gap:4px;margin:16px 0 0;padding-top:14px;border-top:1px solid #fff2}
+.two .btn{margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+label{font-size:14px;color:var(--dim)}
+input{font:inherit;font-size:16px;min-height:44px;width:100%;border-radius:10px;border:1px solid #fff3;background:#0003;color:var(--ink);padding:0 10px}
+.hero{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;padding:6px 0 14px;background:radial-gradient(ellipse at 50% 120%,#f26b1d88,#0000 70%)}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pk{flex:1 1 140px;border-radius:14px;border:2px solid #fff2;background:#0003;padding:10px;display:grid;justify-items:center;gap:2px;min-height:44px}
+.pk:not(:disabled):hover{border-color:var(--emb)}
+.pk small{font-size:13px;color:var(--dim);text-align:center}
+.res{margin:10px 0}
+.rl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}
+.dim{color:var(--dim)}
+.ver{font-size:13px;color:var(--dim);margin:14px 0 0}
+.ver a{color:inherit}
+</style>
+<main id="app"></main>
+<div id="ov" class="ov" hidden></div>
+
+<script>
+{
+const VER='<p class="ver"><a href="/ny/">&larr; Provspelen</a> · Version 1.0 (prov) · 16 december 2026 · Pågående spel sparas i telefonen.</p>';
+const G=[
+ {n:'Kobolt',c:'#2457c5',l:'#7aa3ff'},
+ {n:'Celadon',c:'#76b496',l:'#c8ecd9'},
+ {n:'Kopparröd',c:'#b5262f',l:'#ff7f84'},
+ {n:'Honung',c:'#d9981b',l:'#ffd774'},
+ {n:'Shino',c:'#e6dac5',l:'#fffaf1'},
+ {n:'Mangan',c:'#6b3a95',l:'#b993e3'}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S=null,sel=null,tip='',view=null,tm=null;
+
+function bowl(c,w){const g=G[c];return `<svg class="bw" width="${w}" height="${Math.round(w*.74)}" viewBox="0 0 40 30" role="img" aria-label="${g.n}"><ellipse cx="20" cy="28.5" rx="12" ry="1.6" fill="#0007"/><path d="M12.5 24.5 L13.5 28 L26.5 28 L27.5 24.5Z" fill="#b8916e"/><path d="M2 7 Q3 22 13 25 L27 25 Q37 22 38 7 Z" fill="${g.c}"/><path d="M6.5 11 Q8.5 19 14 22" stroke="${g.l}" stroke-width="2" fill="none" opacity=".75" stroke-linecap="round"/><ellipse cx="20" cy="7" rx="18" ry="4" fill="${g.l}"/><ellipse cx="20" cy="7.7" rx="15" ry="2.8" fill="${g.c}" opacity=".9"/></svg>`}
+
+function save(){try{localStorage.setItem('glasyr1',JSON.stringify(S))}catch(e){}}
+function draw1(){if(!S.deck.length){if(!S.resh&&S.disc.length){S.deck=shuffle(S.disc);S.disc=[];S.resh=true}else{S.end=true;return null}}return S.deck.pop()}
+function draw(p,n){for(let i=0;i<n;i++){const c=draw1();if(c==null)break;S.P[p].hand.push(c)}}
+
+function newGame(mode,names){
+ if(tm){clearTimeout(tm);tm=null}
+ S={mode,names,deck:shuffle([...Array(108)].map((_,i)=>i%6)),disc:[],resh:false,end:false,turn:0,phase:'play',fire:null,msg:'',
+  P:[0,1].map(()=>({hand:[],cup:[],riv:[]})),K:[0,1].map(()=>({m:[],f:[[],[]]}))};
+ for(const k of S.K)k.m.push(draw1(),draw1());
+ for(const p of S.P){p.cup.push(draw1(),draw1());for(let i=0;i<6;i++)p.hand.push(draw1())}
+ S.phase=mode==='pvp'?'pass':'play';
+ S.msg=mode==='pvp'?'Nytt spel. '+names[0]+' börjar.':'Nytt spel – du börjar.';
+ sel=null;tip='';view=null;save();render();
+}
+
+const viewer=()=>S.mode==='ai'?0:S.turn;
+const myTurn=()=>S.phase==='play'&&(S.mode==='pvp'||S.turn===0);
+function own(k,c){const K=S.K[k];if(K.m.includes(c))return 'm';if(K.f[0].includes(c))return 0;if(K.f[1].includes(c))return 1;return null}
+const canM=(k,c)=>{const o=own(k,c);return o==null||o==='m'};
+const canF=(k,c,p)=>{const o=own(k,c);return o==null||o===p};
+const colors=k=>{const K=S.K[k];return new Set([...K.m,...K.f[0],...K.f[1]])};
+const pts=p=>{const P=S.P[p];return P.cup.reduce((s,c)=>{const i=P.riv.indexOf(c);return s+(i>=0?i+1:0)},0)};
+
+function act(p,a){
+ const P=S.P[p],nm=S.names[p];
+ const take=(c,n)=>{for(let i=0;i<n;i++)P.hand.splice(P.hand.indexOf(c),1)};
+ if(a.t==='m'){take(a.c,1);S.K[a.k].m.push(a.c);draw(p,3);S.msg=`${nm} lade ${G[a.c].n} i glöden i ugn ${a.k+1} och drog 3.`}
+ else if(a.t==='f'){take(a.c,a.n);for(let i=0;i<a.n;i++)S.K[a.k].f[p].push(a.c);S.msg=`${nm} ställde ${a.n} ${G[a.c].n} på hyllan i ugn ${a.k+1}.`}
+ else if(a.t==='d'){take(a.c,a.n);for(let i=0;i<a.n;i++)S.disc.push(a.c);draw(p,a.n);S.msg=`${nm} bytte ut ${a.n} ${G[a.c].n}.`}
+ else{draw(p,3);S.msg=`${nm} drog 3 nya bitar.`}
+ sel=null;tip='';
+ if(a.k!=null&&colors(a.k).size===6)startFire(a.k,p);else endTurn();
+}
+
+function startFire(k,p){
+ const K=S.K[k],a=K.f[0].length,b=K.f[1].length;
+ const first=a>b?0:b>a?1:1-p;
+ S.phase='fire';S.fire={k,pk:first,by:p};
+ if(!K.m.length){S.msg=`Ugn ${k+1} brändes, men glöden var tom.`;return finishFire()}
+ S.msg=`Ugn ${k+1} har alla sex glasyrer och bränns. ${S.names[first]} väljer först.`;
+ save();render();aiNext();
+}
+function pick(c){
+ const F=S.fire,K=S.K[F.k],P=S.P[F.pk];
+ const n=K.m.filter(x=>x===c).length;if(!n)return;
+ K.m=K.m.filter(x=>x!==c);
+ let cup=n;if(!P.riv.includes(c)&&P.riv.length<6){P.riv.push(c);cup--}
+ for(let i=0;i<cup;i++)P.cup.push(c);
+ S.msg=`${S.names[F.pk]} tog ${n} ${G[c].n}.`;
+ if(P.riv.length>=6)S.end=true;
+ if(K.m.length&&!S.end){F.pk=1-F.pk;save();render();aiNext()}else finishFire();
+}
+function finishFire(){
+ const K=S.K[S.fire.k];
+ S.disc.push(...K.f[0],...K.f[1],...K.m);K.f=[[],[]];K.m=[];
+ if(!S.end)for(let i=0;i<2;i++){const c=draw1();if(c!=null)K.m.push(c)}
+ S.fire=null;S.phase='play';endTurn();
+}
+function endTurn(){
+ if(S.end||S.P.some(p=>p.riv.length>=6)){S.phase='over';view=null;save();render();return}
+ S.turn=1-S.turn;sel=null;tip='';
+ S.phase=S.mode==='pvp'?'pass':'play';
+ save();render();aiNext();
+}
+
+/* datorspelare */
+function val(p,c){const r=S.P[p].riv,i=r.indexOf(c);return i>=0?i+1:(r.length<6?r.length+1:0)}
+const mVal=(k,p)=>S.K[k].m.reduce((s,c)=>s+val(p,c),0);
+function moves(p){
+ const P=S.P[p],cs=[...new Set(P.hand)],L=[],cnt=c=>P.hand.filter(x=>x===c).length;
+ for(let k=0;k<2;k++)for(const c of cs){if(canM(k,c))L.push({t:'m',k,c,n:1});if(canF(k,c,p))L.push({t:'f',k,c,n:cnt(c)})}
+ for(const c of cs)L.push({t:'d',c,n:cnt(c)});
+ if(!P.hand.length)L.push({t:'x'});
+ return L;
+}
+function score(p,a){
+ const o=1-p,P=S.P[p];
+ if(a.t==='x')return 0;
+ if(a.t==='d')return P.hand.length>9?0.4:0.05;
+ const K=S.K[a.k],set=colors(a.k),done=!set.has(a.c)&&set.size===5;
+ const lead0=K.f[p].length-K.f[o].length;let lead=lead0,s;
+ if(a.t==='m')s=1.4+0.25*val(p,a.c)-0.2*val(o,a.c)-(P.hand.length>11?1:0);
+ else{lead+=a.n;s=(lead>0&&lead0<=0?0.9:0.35)*a.n+0.04*mVal(a.k,p)-(P.hand.length-a.n<2?0.8:0)}
+ if(done){const mv=mVal(a.k,p)+(a.t==='m'?val(p,a.c):0);s+=lead>0?2+0.35*mv:lead<0?-3:-1.2}
+ else if(!set.has(a.c)&&set.size===4&&lead<0)s-=0.8;
+ return s;
+}
+function aiTurn(){
+ if(S.phase!=='play'||S.turn!==1)return;
+ let best=null,bv=-1e9;
+ for(const a of moves(1)){const s=score(1,a)+Math.random()*0.6;if(s>bv){bv=s;best=a}}
+ act(1,best);
+}
+function aiPick(){
+ const F=S.fire,K=S.K[F.k],p=F.pk,o=1-p,r=S.P[p].riv;let best=K.m[0],bv=-1e9;
+ for(const c of new Set(K.m)){
+  const n=K.m.filter(x=>x===c).length,i=r.indexOf(c),oi=S.P[o].riv.indexOf(c);
+  let v=i>=0?n*(i+1):r.length<6?(n-1)*(r.length+1)+1.5:0;
+  v+=0.4*n*(oi>=0?oi+1:0);
+  if(v>bv){bv=v;best=c}
+ }
+ return best;
+}
+function aiNext(){
+ if(!S||S.mode!=='ai'||tm)return;
+ if(S.phase==='play'&&S.turn===1)tm=setTimeout(()=>{tm=null;aiTurn()},900);
+ else if(S.phase==='fire'&&S.fire.pk===1)tm=setTimeout(()=>{tm=null;if(S.phase==='fire')pick(aiPick())},1100);
+}
+
+/* visning */
+function stacks(a){const n=[0,0,0,0,0,0];a.forEach(c=>n[c]++);return n.map((x,c)=>x?`<span class="st">${bowl(c,30)}<b>${x}</b></span>`:'').join('')}
+function pl(p,me){
+ const P=S.P[p];
+ return `<div class="pn"><b>${esc(S.names[p])}</b>${me?'':`<span>${P.hand.length} i handen</span>`}<span>Skål: ${P.cup.length} bitar · <strong>${pts(p)} p</strong></span></div>
+ <div class="riv">${[0,1,2,3,4,5].map(i=>`<div class="slot"><i>${i+1}</i>${P.riv[i]!=null?bowl(P.riv[i],30):''}</div>`).join('')}</div>`;
+}
+function kiln(k,v,my){
+ const K=S.K[k],set=colors(k),o=1-v;
+ const okM=my&&sel&&sel.n===1&&canM(k,sel.c),okF=my&&sel&&canF(k,sel.c,v);
+ const mine=S.mode==='ai'?'Din hylla':S.names[v];
+ return `<div class="kiln"><div class="kh">Ugn ${k+1} · ${set.size}/6</div>
+ <div class="dots">${G.map((g,c)=>`<i style="background:${set.has(c)?g.c:'transparent'}"></i>`).join('')}</div>
+ <button class="zone shelf" data-a="zone" data-k="${k}" data-z="o"><em>${esc(S.names[o])}</em>${stacks(K.f[o])}</button>
+ <button class="zone fire${okM?' ok':''}" data-a="zone" data-k="${k}" data-z="m"><em>Glöden</em>${stacks(K.m)}</button>
+ <button class="zone shelf${okF?' ok':''}" data-a="zone" data-k="${k}" data-z="f"><em>${esc(mine)}</em>${stacks(K.f[v])}</button></div>`;
+}
+function bar(v,my){
+ if(S.phase==='over')return `<span class="hint">Spelet är slut.</span><button class="btn" data-a="showover">Visa resultat</button>`;
+ if(S.phase==='fire')return `<span class="hint">Ugnen bränns…</span>`;
+ if(!my)return `<span class="hint">${esc(S.names[S.turn])} funderar…</span>`;
+ const P=S.P[v];
+ if(!P.hand.length)return `<span class="hint">Handen är tom.</span><button class="btn" data-a="drawx">Dra 3 bitar</button>`;
+ if(!sel)return `<span class="hint">${tip?esc(tip):'Välj en glasyr i handen.'}</span>`;
+ const max=P.hand.filter(x=>x===sel.c).length;
+ return `<div class="selr"><button class="btn g sq" data-a="dec" aria-label="Färre"${sel.n<=1?' disabled':''}>−</button><strong>${sel.n} × ${G[sel.c].n}</strong><button class="btn g sq" data-a="inc" aria-label="Fler"${sel.n>=max?' disabled':''}>+</button></div>
+ <span class="hint">${tip?esc(tip):(sel.n===1?'Tryck på glöden (du drar 3) eller på din hylla.':'Tryck på din hylla i en av ugnarna.')}</span>
+ <button class="btn g" data-a="disc">Byt ut ${sel.n}</button>`;
+}
+function hand(v){
+ if(S.mode==='pvp'&&S.phase==='pass')return '';
+ const n=[0,0,0,0,0,0];S.P[v].hand.forEach(c=>n[c]++);
+ return n.map((x,c)=>x?`<button class="cd${sel&&sel.c===c?' on':''}" data-a="card" data-c="${c}">${bowl(c,48)}<span>${G[c].n}</span><b>${x}</b></button>`:'').join('')||'<p class="dim">Tom hand</p>';
+}
+function render(){
+ const app=$('app');
+ if(!S){app.innerHTML='';renderOv();return}
+ const v=viewer(),o=1-v,my=myTurn();
+ app.innerHTML=`<header><h1>Glasyr</h1><span id="st">Leken: ${S.deck.length}${S.resh?' · sista varvet':''}</span><button class="mb" data-a="menu">Meny</button></header>
+ <p id="msg">${esc(S.msg||'')}</p>
+ <section class="pl${S.turn===o&&S.phase==='play'?' act':''}">${pl(o,false)}</section>
+ <section id="kilns">${kiln(0,v,my)}${kiln(1,v,my)}</section>
+ <section class="pl${S.turn===v&&S.phase==='play'?' act':''}">${pl(v,true)}</section>
+ <section id="bar">${bar(v,my)}</section>
+ <section id="hand">${hand(v)}</section>`;
+ renderOv();
+}
+
+function names(){try{return JSON.parse(localStorage.getItem('glasyrNamn'))||['Spelare 1','Spelare 2']}catch(e){return ['Spelare 1','Spelare 2']}}
+function startHtml(){
+ const nm=names();
+ return `<div class="box"><div class="hero">${G.map((g,c)=>bowl(c,50)).join('')}</div><h2>Glasyr</h2>
+ <p>Ett kortspel för två om glasyrer och brännugnar. Fyll ugnarna – när en ugn har alla sex glasyrer bränns den, och den som har flest bitar på sin hylla väljer först.</p>
+ <div class="col"><button class="btn" data-a="ai">Spela mot datorn</button></div>
+ <div class="two"><label for="n1">Spelare 1</label><input id="n1" value="${esc(nm[0])}" autocomplete="off"><label for="n2">Spelare 2</label><input id="n2" value="${esc(nm[1])}" autocomplete="off"><button class="btn" data-a="pv">Två spelare på samma skärm</button></div>
+ <div class="row">${S&&S.phase!=='over'?'<button class="btn g" data-a="close">Tillbaka till spelet</button>':''}<button class="btn g" data-a="rules">Så spelar man</button></div>${VER}</div>`;
+}
+const rulesHtml=()=>`<div class="box"><h2>Så spelar man</h2><ol>
+ <li>Det finns glasyrbitar i sex färger: kobolt, celadon, kopparröd, honung, shino och mangan. Var och en har en hand med bitar.</li>
+ <li>Det finns två brännugnar. Varje ugn har en glöd i mitten som ni delar och en hylla för varje spelare.</li>
+ <li><b>På din tur gör du ett av följande:</b> lägg en bit i glöden i en ugn och dra 3 nya, <i>eller</i> ställ valfritt antal bitar av en färg på din hylla i en ugn (då drar du inga), <i>eller</i> byt ut bitar av en färg – kasta dem och dra lika många.</li>
+ <li><b>Färgregeln:</b> i varje ugn får en färg bara finnas på ett ställe. En färg i glöden kan inte stå på någon hylla, och en färg på motståndarens hylla kan du varken ställa på din hylla eller lägga i glöden.</li>
+ <li><b>Bränning:</b> när en ugn har alla sex färger bränns den. Den som har flest bitar på sin hylla väljer först. Vid lika väljer den som inte fyllde ugnen först. Ni turas om att ta alla bitar av en färg från glöden tills den är tom.</li>
+ <li>Första gången du tar en färg hamnar en bit på din palett, på nästa lediga plats (1–6), och resten i din skål. Har du redan färgen på paletten går allt till skålen. Hyllornas bitar kastas och glöden får två nya bitar.</li>
+ <li><b>Slut:</b> när någons palett har alla sex färger, eller när leken tar slut för andra gången. Varje bit i skålen är värd platsnumret för sin färg på paletten. Färger som saknas på paletten ger 0 poäng.</li>
+ </ol><p>Tips: de sista platserna på paletten är värda mest, så vänta gärna med de färger du tror att du kommer att samla många av.</p>
+ <button class="btn" data-a="close">Stäng</button></div>`;
+const menuHtml=()=>`<div class="box"><h2>Meny</h2><div class="col"><button class="btn" data-a="close">Fortsätt spela</button><button class="btn g" data-a="rules">Så spelar man</button><button class="btn g" data-a="home">Nytt spel</button></div>${VER}</div>`;
+function fireHtml(){
+ const F=S.fire,K=S.K[F.k],p=F.pk,P=S.P[p],human=!(S.mode==='ai'&&p===1);
+ const n=[0,0,0,0,0,0];K.m.forEach(c=>n[c]++);
+ const dest=c=>{const i=P.riv.indexOf(c);if(i>=0)return `allt till skålen · ${i+1} p/st`;if(P.riv.length<6)return `1 till palettplats ${P.riv.length+1}`+(n[c]>1?`, ${n[c]-1} till skålen`:'');return 'till skålen · 0 p'};
+ return `<div class="box"><h2>Ugn ${F.k+1} bränns</h2>
+ <p>${esc(S.msg)}<br>Hyllor: ${esc(S.names[0])} ${K.f[0].length} · ${esc(S.names[1])} ${K.f[1].length}. <b style="color:var(--ink)">${human?esc(S.names[p])+', välj en glasyr:':esc(S.names[p])+' väljer…'}</b></p>
+ <div class="picks">${n.map((x,c)=>x?`<button class="pk" data-a="pick" data-c="${c}"${human?'':' disabled'}>${bowl(c,52)}<b>${x} × ${G[c].n}</b><small>${dest(c)}</small></button>`:'').join('')}</div></div>`;
+}
+function overHtml(){
+ const a=pts(0),b=pts(1),w=a>b?0:b>a?1:-1;
+ const head=w<0?'Oavgjort!':S.mode==='ai'?(w===0?'Du vann!':'Datorn vann'):esc(S.names[w])+' vann!';
+ const row=p=>{const P=S.P[p];return `<div class="res"><b>${esc(S.names[p])}: ${pts(p)} poäng</b><div class="rl">${P.riv.map((c,i)=>`<span class="st">${bowl(c,32)}<b>${P.cup.filter(x=>x===c).length}×${i+1}</b></span>`).join('')||'<span class="dim">Tom palett</span>'}</div></div>`};
+ return `<div class="box"><h2>${head}</h2><p>Varje bit i skålen ger platsnumret för sin färg på paletten.</p>${row(0)}${row(1)}
+ <div class="row"><button class="btn" data-a="again">Spela igen</button><button class="btn g" data-a="board">Se brädet</button><button class="btn g" data-a="home">Huvudmeny</button></div></div>`;
+}
+function renderOv(){
+ const ov=$('ov');let h='',cls='ov';
+ if(view==='rules')h=rulesHtml();
+ else if(!S||view==='start')h=startHtml();
+ else if(view==='menu')h=menuHtml();
+ else if(S.phase==='pass'){h=`<div class="box"><div class="hero">${G.map((g,c)=>bowl(c,40)).join('')}</div><h2>${esc(S.names[S.turn])}s tur</h2><p>${esc(S.msg||'')}</p><button class="btn" data-a="pass">Visa min hand</button></div>`;cls+=' solid'}
+ else if(S.phase==='fire'){h=fireHtml();cls+=' sheet'}
+ else if(S.phase==='over'&&view!=='board')h=overHtml();
+ ov.className=cls;ov.hidden=!h;ov.innerHTML=h;
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-a]');if(!t||t.disabled)return;
+ const a=t.dataset.a;
+ if(a==='ai'){newGame('ai',['Du','Datorn']);return}
+ if(a==='pv'){const nm=[$('n1').value.trim()||'Spelare 1',$('n2').value.trim()||'Spelare 2'];try{localStorage.setItem('glasyrNamn',JSON.stringify(nm))}catch(x){}newGame('pvp',nm);return}
+ if(a==='rules'){view='rules';renderOv();return}
+ if(a==='close'){view=null;render();return}
+ if(a==='menu'){view='menu';renderOv();return}
+ if(a==='home'){view='start';renderOv();return}
+ if(!S)return;
+ if(a==='again'){newGame(S.mode,S.names);return}
+ if(a==='board'){view='board';renderOv();return}
+ if(a==='showover'){view=null;renderOv();return}
+ if(a==='pass'){S.phase='play';save();render();return}
+ if(a==='pick'){if(S.phase==='fire'&&!(S.mode==='ai'&&S.fire.pk===1))pick(+t.dataset.c);return}
+ if(!myTurn())return;
+ const v=viewer(),P=S.P[v];
+ if(a==='card'){const c=+t.dataset.c;sel=sel&&sel.c===c?null:{c,n:1};tip='';render();return}
+ if(a==='inc'&&sel){sel.n=Math.min(sel.n+1,P.hand.filter(x=>x===sel.c).length);tip='';render();return}
+ if(a==='dec'&&sel){sel.n=Math.max(1,sel.n-1);tip='';render();return}
+ if(a==='disc'&&sel){act(v,{t:'d',c:sel.c,n:sel.n});return}
+ if(a==='drawx'){act(v,{t:'x'});return}
+ if(a==='zone'){
+  if(!sel){tip='Välj först en glasyr i handen.';render();return}
+  const k=+t.dataset.k,z=t.dataset.z,c=sel.c,g=G[c].n;
+  if(z==='o')tip='Det där är motståndarens hylla.';
+  else if(z==='m'){if(!canM(k,c))tip=`${g} står redan på en hylla i ugn ${k+1}.`;else if(sel.n!==1)tip='I glöden lägger du en bit i taget – minska till 1.';else return act(v,{t:'m',k,c,n:1})}
+  else{if(canF(k,c,v))return act(v,{t:'f',k,c,n:sel.n});tip=own(k,c)==='m'?`${g} ligger redan i glöden i ugn ${k+1}.`:`${g} står redan på motståndarens hylla i ugn ${k+1}.`}
+  render();
+ }
+});
+
+let s0=null;try{s0=JSON.parse(localStorage.getItem('glasyr1'))}catch(e){}
+S=s0&&s0.P?s0:null;
+render();aiNext();
+}
+</script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>

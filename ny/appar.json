@@ -1,5 +1,5 @@
 {
-  "uppdaterad": "2026-12-04",
+  "uppdaterad": "2026-12-16",
   "kategorier": [
     {
       "id": "spel",
@@ -7,6 +7,27 @@
     }
   ],
   "appar": [
+    {
+      "id": "glasyr",
+      "namn": "Glasyr",
+      "kategori": "spel",
+      "adress": "/ny/glasyr/",
+      "ikon": "/ny/glasyr/icon-192.png",
+      "knapp": "Öppna spelet",
+      "kort": "Kortspel för två om glasyrer och brännugnar – mot datorn eller varandra.",
+      "text": "Fyll de två brännugnarna med glasyrbitar i sex färger. När en ugn har alla sex glasyrer bränns den, och den som har flest bitar på sin hylla väljer först. Samla färger på paletten – de sista platserna är värda mest. Spela mot datorn eller två på samma skärm. Pågående spel sparas.",
+      "version": "1.0 (prov)",
+      "status": "Ny, under provspelning",
+      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
+      "andringar": [
+        {
+          "datum": "2026-12-16",
+          "typ": "ny",
+          "version": "1.0",
+          "text": "Glasyr, nu under provspelning"
+        }
+      ]
+    },
     {
       "id": "fia",
       "namn": "Fia med knuff",
