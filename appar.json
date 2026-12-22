@@ -82,10 +82,16 @@
       "knapp": "Öppna spelet",
       "kort": "Tidningens måndagspussel – ett tält vid varje träd.",
       "text": "Pusslet från måndagstidningen: varje träd ska ha ett eget tält bredvid sig, tälten får inte röra varandra och siffrorna visar hur många tält som står i varje rad och kolumn. Fyra storlekar från 6×6 till 12×12, varje pussel slumpas fram och har exakt en lösning. Tryck för tält eller gräs, dra för att fylla flera rutor.",
-      "version": "1.1",
+      "version": "1.2",
       "status": "Ny",
       "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
       "andringar": [
+        {
+          "datum": "2026-12-22",
+          "typ": "uppdaterad",
+          "version": "1.2",
+          "text": "frågar innan ett påbörjat pussel avbryts"
+        },
         {
           "datum": "2026-11-29",
           "typ": "ny",
@@ -130,10 +136,16 @@
       "knapp": "Öppna spelet",
       "kort": "Sudoku med anteckningsmarginal – bäst på iPad.",
       "text": "Klassiskt sudoku i tre nivåer – varje pussel slumpas fram och har bara en lösning. Nu med en marginal ovanför och till höger om brädet för vilka siffror som saknas i varje kolumn och rad, som i kanten på en tidningssida. Fyll i marginalen själv eller låt den visa de saknade siffrorna automatiskt. Anteckningar, ångra, ledtråd och valbar felmarkering, och spelet sparar var du är. Bäst på iPad.",
-      "version": "1.1.1",
+      "version": "1.2",
       "status": "Ny",
       "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
       "andringar": [
+        {
+          "datum": "2026-12-22",
+          "typ": "uppdaterad",
+          "version": "1.2",
+          "text": "frågar innan ett påbörjat spel avbryts"
+        },
         {
           "datum": "2026-11-29",
           "typ": "uppdaterad",

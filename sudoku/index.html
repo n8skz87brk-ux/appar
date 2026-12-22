@@ -95,6 +95,11 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .card button{width:100%}
 @media(prefers-reduced-motion:no-preference){.board.solved .cell{animation:pop .5s ease both;animation-delay:calc(var(--d)*12ms)}
 @keyframes pop{50%{background:var(--same)}}}
+.lbl.start{margin-top:14px;padding-top:20px;border-top:1px solid var(--thin)}
+dialog.card{position:fixed;inset:0;margin:auto;height:fit-content;width:min(360px,calc(100% - 40px));max-width:none;border:0;color:var(--ink);display:grid;gap:14px}
+dialog.card:not([open]){display:none}
+dialog.card::backdrop{background:rgb(10 12 20/.45)}
+dialog.card h2{margin:0;font-size:24px;line-height:1.2}dialog.card p{margin:0}
 </style>
 </head>
 <body>
@@ -110,12 +115,6 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
       <div class="strip side" id="rowStrip" aria-label="Anteckningar för raderna"></div>
     </div>
     <div class="panel">
-      <div class="seg" id="diff">
-        <button data-d="easy" aria-pressed="false">Lätt</button>
-        <button data-d="mid" aria-pressed="true">Medel</button>
-        <button data-d="hard" aria-pressed="false">Svår</button>
-      </div>
-      <button class="new" id="new">Nytt spel</button>
       <div class="pad" id="pad"></div>
       <div class="tools">
         <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Ångra</button>
@@ -131,8 +130,15 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
       </div>
       <label class="opt"><input type="checkbox" id="showErr" checked> Visa fel direkt</label>
       <p class="help" id="margHelp" hidden></p>
+      <p class="lbl start">Starta ett nytt spel</p>
+      <div class="seg" id="diff">
+        <button data-d="easy" aria-pressed="false">Lätt</button>
+        <button data-d="mid" aria-pressed="true">Medel</button>
+        <button data-d="hard" aria-pressed="false">Svår</button>
+      </div>
+      <button class="new" id="new">Nytt spel</button>
       <p class="help">Tryck på en ruta och sedan en siffra. Med tangentbord: siffror, piltangenter, N för anteckningar, Backsteg för att sudda.</p>
-      <p class="help"><a href="../" style="color:inherit">&larr; Alla Peters appar</a> · Sudoku 1.1.1</p>
+      <p class="help"><a href="../" style="color:inherit">&larr; Alla Peters appar</a> · Sudoku 1.2</p>
     </div>
   </div>
 </div>
@@ -143,6 +149,12 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
     <button class="new" id="again">Nytt spel</button>
   </div>
 </div>
+<dialog class="card" id="ask" aria-labelledby="askH">
+  <h2 id="askH"></h2>
+  <p id="askTxt"></p>
+  <button class="new" id="askNo" autofocus>Fortsätt spela</button>
+  <button id="askYes"></button>
+</dialog>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -223,15 +235,26 @@ pad.addEventListener('click',e=>{const b=e.target.closest('button');if(b)input(+
 $('#erase').onclick=erase;$('#undo').onclick=undo;$('#hint').onclick=hint;
 $('#noteBtn').onclick=()=>{noting=!noting;render()};
 $('#showErr').onchange=()=>{try{localStorage.setItem('sudoku-err',$('#showErr').checked?'1':'0')}catch(e){}render()};
-$('#new').onclick=()=>newGame(S.diff);$('#again').onclick=()=>newGame(S.diff);
-document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>newGame(b.dataset.d));
-document.addEventListener('keydown',e=>{if(!$('#win').hidden||e.target.tagName==='INPUT')return;
+// Fråga först om något är ifyllt, så att ett feltryck inte raderar spelet
+const started=()=>!S.done&&(S.cur.some((v,i)=>v!==S.puz[i])||[S.notes,S.rn,S.cn].some(a=>a.some(n=>n)));
+let onYes=null;
+function ask(h,txt,yes,fn){
+  if(!started()){fn();return}
+  $('#askH').textContent=h;$('#askTxt').textContent=txt;$('#askYes').textContent=yes;onYes=fn;$('#ask').showModal();
+}
+$('#askNo').onclick=()=>$('#ask').close();
+$('#askYes').onclick=()=>{const f=onYes;$('#ask').close();if(f)f()};
+$('#ask').addEventListener('close',()=>{onYes=null});
+const askNew=(lvl,fn)=>ask('Avbryta spelet?','Det du har fyllt i försvinner och ett nytt spel startar ('+NAMES[lvl]+').','Starta nytt spel',fn);
+$('#new').onclick=()=>askNew(S.diff,()=>newGame(S.diff));$('#again').onclick=()=>newGame(S.diff);
+document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>askNew(b.dataset.d,()=>newGame(b.dataset.d)));
+document.addEventListener('keydown',e=>{if(!$('#win').hidden||$('#ask').open||e.target.tagName==='INPUT')return;
   if(/^[1-9]$/.test(e.key)){input(+e.key);e.preventDefault()}
   else if(['Backspace','Delete','0'].includes(e.key)){erase();e.preventDefault()}
   else if(e.key==='n'||e.key==='N'){noting=!noting;render()}
   else if(e.key==='z'&&(e.metaKey||e.ctrlKey)){undo();e.preventDefault()}
   else if(e.key.startsWith('Arrow')){selM=null;if(sel<0)sel=0;else{const r=sel/9|0,c=sel%9,d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];sel=((r+d[0]+9)%9)*9+(c+d[1]+9)%9}render();e.preventDefault()}});
-const tick=setInterval(()=>{if(S&&!S.done&&!document.hidden){S.t++;$('#time').textContent=fmt(S.t);if(S.t%5===0)save()}},1000);
+const tick=setInterval(()=>{if(S&&!S.done&&!document.hidden&&!$('#ask').open){S.t++;$('#time').textContent=fmt(S.t);if(S.t%5===0)save()}},1000);
 
 try{if(localStorage.getItem('sudoku-err')==='0')$('#showErr').checked=false;const m=localStorage.getItem('sudoku-marg');if(['av','hand','auto'].includes(m))marg=m}catch(e){}
 let saved=null;try{saved=JSON.parse(localStorage.getItem('sudoku-v1'))}catch(e){}

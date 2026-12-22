@@ -79,6 +79,11 @@ details ul{margin:8px 0 4px;padding-left:20px}details li{margin:4px 0}
 .win[hidden]{display:none}
 .card{background:var(--paper);border-radius:18px;padding:28px;max-width:360px;width:100%;text-align:center;display:grid;gap:14px;box-shadow:0 30px 60px -20px rgb(0 0 0/.5)}
 .card h2{margin:0;font-size:30px}.card p{margin:0;color:var(--mute)}
+.lbl.start{margin-top:14px;padding-top:20px;border-top:1px solid var(--thin)}
+dialog.card{position:fixed;inset:0;margin:auto;height:fit-content;width:min(360px,calc(100% - 40px));max-width:none;border:0;color:var(--ink);display:grid;gap:14px}
+dialog.card:not([open]){display:none}
+dialog.card::backdrop{background:rgb(10 12 20/.45)}
+dialog.card h2{margin:0;font-size:24px;line-height:1.2}dialog.card p{margin:0}
 </style>
 </head>
 <body>
@@ -94,13 +99,6 @@ details ul{margin:8px 0 4px;padding-left:20px}details li{margin:4px 0}
   <div class="game">
     <div class="bwrap" id="bwrap"></div>
     <div class="panel">
-      <div class="seg" id="diff">
-        <button data-d="6">Lätt<small>6×6</small></button>
-        <button data-d="8">Medel<small>8×8</small></button>
-        <button data-d="10">Svår<small>10×10</small></button>
-        <button data-d="12">Jätte<small>12×12</small></button>
-      </div>
-      <button class="new" id="new">Nytt pussel</button>
       <div class="tools">
         <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Ångra</button>
         <button id="auto"><svg viewBox="0 0 24 24"><path d="M5 20c1-4 1-8 0-12M10 20c0-5 1-9 3-12M15 20c0-4 1-7 4-9"/></svg>Gräs bort från träd</button>
@@ -114,6 +112,14 @@ details ul{margin:8px 0 4px;padding-left:20px}details li{margin:4px 0}
       </div>
       <p class="help" id="markHelp"></p>
       <label class="opt"><input type="checkbox" id="showErr"> Visa fel direkt</label>
+      <p class="lbl start">Starta ett nytt pussel</p>
+      <div class="seg" id="diff">
+        <button data-d="6">Lätt<small>6×6</small></button>
+        <button data-d="8">Medel<small>8×8</small></button>
+        <button data-d="10">Svår<small>10×10</small></button>
+        <button data-d="12">Jätte<small>12×12</small></button>
+      </div>
+      <button class="new" id="new">Nytt pussel</button>
       <p class="help">Tryck en gång för tält, två gånger för gräs, tre gånger för tom ruta. Dra med fingret för att lägga samma sak i flera rutor. </p>
       <details>
         <summary>Så spelar du</summary>
@@ -125,7 +131,7 @@ details ul{margin:8px 0 4px;padding-left:20px}details li{margin:4px 0}
           <li>Varje pussel har exakt en lösning.</li>
         </ul>
       </details>
-      <p class="help"><a href="../" style="color:inherit">&larr; Alla Peters appar</a> · Tältbyggarna 1.1</p>
+      <p class="help"><a href="../" style="color:inherit">&larr; Alla Peters appar</a> · Tältbyggarna 1.2</p>
     </div>
   </div>
 </div>
@@ -136,6 +142,12 @@ details ul{margin:8px 0 4px;padding-left:20px}details li{margin:4px 0}
     <button class="new" id="again">Nytt pussel</button>
   </div>
 </div>
+<dialog class="card" id="ask" aria-labelledby="askH">
+  <h2 id="askH"></h2>
+  <p id="askTxt"></p>
+  <button class="new" id="askNo" autofocus>Fortsätt spela</button>
+  <button id="askYes"></button>
+</dialog>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -300,13 +312,24 @@ $('#hint').onclick=()=>{if(S.done)return;
   if(i===undefined)i=shuffle(all.filter(i=>S.cur[i]===0))[0];
   if(i===undefined)return;
   S.hints++;setCells([[i,S.sol[i]?1:2]]);const c=cells[i];c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')};
-$('#clear').onclick=()=>{if(S.done||!S.cur.some(v=>v))return;if(!confirm('Tömma brädet och börja om med samma pussel?'))return;setCells(S.cur.map((v,i)=>[i,0]))};
-$('#new').onclick=()=>newGame(S.n);
+// Fråga först om något är ifyllt, så att ett feltryck inte raderar spelet
+const started=()=>!S.done&&(S.cur.some(v=>v)||S.mr.some(v=>v)||S.mc.some(v=>v));
+let onYes=null;
+function ask(h,txt,yes,fn){
+  if(!started()){fn();return}
+  $('#askH').textContent=h;$('#askTxt').textContent=txt;$('#askYes').textContent=yes;onYes=fn;$('#ask').showModal();
+}
+$('#askNo').onclick=()=>$('#ask').close();
+$('#askYes').onclick=()=>{const f=onYes;$('#ask').close();if(f)f()};
+$('#ask').addEventListener('close',()=>{onYes=null});
+const askNew=(lvl,fn)=>ask('Avbryta pusslet?','Det du har fyllt i försvinner och ett nytt pussel startar ('+NAMES[lvl]+').','Starta nytt pussel',fn);
+$('#clear').onclick=()=>{if(S.done||!S.cur.some(v=>v))return;ask('Börja om?','Allt du har fyllt i försvinner. Pusslet är detsamma.','Töm brädet',()=>setCells(S.cur.map((v,i)=>[i,0])))};
+$('#new').onclick=()=>askNew(S.n,()=>newGame(S.n));
 $('#again').onclick=()=>newGame(S.n);
-document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{try{localStorage.setItem('talt-n',b.dataset.d)}catch(e){}newGame(+b.dataset.d)});
+document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>askNew(b.dataset.d,()=>{try{localStorage.setItem('talt-n',b.dataset.d)}catch(e){}newGame(+b.dataset.d)}));
 $('#showErr').onchange=()=>{try{localStorage.setItem('talt-err',$('#showErr').checked?'1':'0')}catch(e){}render()};
 
-setInterval(()=>{if(S&&!S.done&&!document.hidden){S.t++;$('#time').textContent=fmt(S.t);if(S.t%10===0)save()}},1000);
+setInterval(()=>{if(S&&!S.done&&!document.hidden&&!$('#ask').open){S.t++;$('#time').textContent=fmt(S.t);if(S.t%10===0)save()}},1000);
 
 try{if(localStorage.getItem('talt-err')==='1')$('#showErr').checked=true;if(localStorage.getItem('talt-mark')==='auto')mark='auto'}catch(e){}
 const MHELP={hand:'Har en rad eller kolumn rätt antal tält: tryck på siffran. Resten fylls med gräs och siffran bockas av, så du slipper titta på den igen. Tryck igen för att ta bort bocken.',
