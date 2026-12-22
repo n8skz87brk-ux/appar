@@ -1,5 +1,5 @@
 {
-  "uppdaterad": "2026-12-01",
+  "uppdaterad": "2026-12-22",
   "kategorier": [
     {
       "id": "idrott",
@@ -103,10 +103,16 @@
       "knapp": "Öppna spelet",
       "kort": "Lokaltidningens sifferpussel – lika siffror får aldrig nudda varandra.",
       "text": "Brädet är indelat i områden på 1–5 rutor. Ett område med tre rutor ska ha siffrorna 1, 2 och 3, och så vidare – och två lika siffror får aldrig nudda varandra, inte ens snett. Tre storlekar, varje pussel slumpas fram, har exakt en lösning och går att lösa utan att gissa.",
-      "version": "1.0",
+      "version": "1.1",
       "status": "Ny",
       "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
       "andringar": [
+        {
+          "datum": "2026-12-22",
+          "typ": "uppdaterad",
+          "version": "1.1",
+          "text": "frågar innan ett påbörjat pussel avbryts"
+        },
         {
           "datum": "2026-11-29",
           "typ": "ny",

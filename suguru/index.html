@@ -73,6 +73,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .tools button{display:grid;justify-items:center;gap:2px;padding:8px 2px;font-size:13px;color:var(--mute);line-height:1.2}
 .tools svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lbl{margin:0 0 -8px;font-size:14px;font-weight:600}
+.lbl.start{margin-top:14px;padding-top:20px;border-top:1px solid var(--thin)}
 .opt{display:flex;gap:10px;align-items:center;font-size:15px;cursor:pointer}
 .opt input{width:20px;height:20px;accent-color:var(--blue)}
 .help{margin:0;color:var(--mute);font-size:14px}
@@ -83,6 +84,10 @@ details ul{margin:8px 0 4px;padding-left:20px}details li{margin:4px 0}
 .win{position:fixed;inset:0;display:grid;place-items:center;background:rgb(10 12 20/.45);padding:20px;z-index:5}
 .win[hidden]{display:none}
 .card{background:var(--paper);border-radius:18px;padding:28px;max-width:360px;width:100%;text-align:center;display:grid;gap:14px;box-shadow:0 30px 60px -20px rgb(0 0 0/.5)}
+dialog.card{position:fixed;inset:0;margin:auto;height:fit-content;width:min(360px,calc(100% - 40px));border:0;color:var(--ink)}
+dialog.card:not([open]){display:none}
+dialog.card::backdrop{background:rgb(10 12 20/.45)}
+dialog.card h2{font-size:24px;line-height:1.2}
 .card h2{margin:0;font-size:30px}.card p{margin:0;color:var(--mute)}
 </style>
 </head>
@@ -98,12 +103,6 @@ details ul{margin:8px 0 4px;padding-left:20px}details li{margin:4px 0}
       <div class="pad" id="pad"></div>
     </div>
     <div class="panel">
-      <div class="seg" id="diff">
-        <button data-d="latt">Lätt<small>5×6</small></button>
-        <button data-d="medel">Medel<small>7×9</small></button>
-        <button data-d="svar">Svår<small>9×11</small></button>
-      </div>
-      <button class="new" id="new">Nytt pussel</button>
       <p class="lbl">Det du trycker blir</p>
       <div class="seg two" id="modeSeg">
         <button data-m="v" aria-pressed="true">Siffra</button>
@@ -116,6 +115,13 @@ details ul{margin:8px 0 4px;padding-left:20px}details li{margin:4px 0}
       </div>
       <label class="opt"><input type="checkbox" id="showErr"> Visa fel direkt</label>
       <label class="opt"><input type="checkbox" id="colors" checked> Färgade områden</label>
+      <p class="lbl start">Starta ett nytt pussel</p>
+      <div class="seg" id="diff">
+        <button data-d="latt">Lätt<small>5×6</small></button>
+        <button data-d="medel">Medel<small>7×9</small></button>
+        <button data-d="svar">Svår<small>9×11</small></button>
+      </div>
+      <button class="new" id="new">Nytt pussel</button>
       <p class="help">Tryck på en ruta och sedan på en siffra. Bara siffror som får plats i området går att välja. Lika siffror som nuddar varandra blir röda.</p>
       <details>
         <summary>Så spelar du</summary>
@@ -126,7 +132,7 @@ details ul{margin:8px 0 4px;padding-left:20px}details li{margin:4px 0}
           <li>Några siffror är givna från början. Varje pussel har exakt en lösning och går att lösa utan att gissa.</li>
         </ul>
       </details>
-      <p class="help ver"><a href="../">&larr; Alla Peters appar</a> · Suguru 1.0</p>
+      <p class="help ver"><a href="../">&larr; Alla Peters appar</a> · Suguru 1.1</p>
     </div>
   </div>
 </div>
@@ -137,6 +143,12 @@ details ul{margin:8px 0 4px;padding-left:20px}details li{margin:4px 0}
     <button class="new" id="again">Nytt pussel</button>
   </div>
 </div>
+<dialog class="card" id="ask" aria-labelledby="askH">
+  <h2 id="askH"></h2>
+  <p id="askTxt"></p>
+  <button class="new" id="askNo" autofocus>Fortsätt spela</button>
+  <button id="askYes"></button>
+</dialog>
 <script>
 {
 // ===== Motor: områden, lösare, generator =====
@@ -344,15 +356,27 @@ $('#hint').onclick=()=>{
   checkWin();save();
 };
 $('#undo').onclick=()=>{const h=hist.pop();if(!h||S.done)return;h.slice().reverse().forEach(([i,v,n])=>{S.cur[i]=v;S.notes[i]=n});render();save()};
-$('#clear').onclick=()=>{if(S.done)return;S.cur=S.giv.slice();S.notes=S.notes.map(()=>0);hist=[];render();save()};
-$('#new').onclick=$('#again').onclick=()=>newGame(S.lvl);
-document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{try{localStorage.setItem('suguru-lvl',b.dataset.d)}catch(e){}newGame(b.dataset.d)});
+// Fråga först om något är ifyllt, så att ett feltryck inte raderar spelet
+const started=()=>!S.done&&(S.notes.some(n=>n)||S.cur.some((v,i)=>v!==S.giv[i]));
+let onYes=null;
+function ask(h,txt,yes,fn){
+  if(!started()){fn();return}
+  $('#askH').textContent=h;$('#askTxt').textContent=txt;$('#askYes').textContent=yes;onYes=fn;$('#ask').showModal();
+}
+$('#askNo').onclick=()=>$('#ask').close();
+$('#askYes').onclick=()=>{const f=onYes;$('#ask').close();if(f)f()};
+$('#ask').addEventListener('close',()=>{onYes=null});
+const askNew=(lvl,fn)=>ask('Avbryta pusslet?','Det du har fyllt i försvinner och ett nytt pussel startar ('+NAMES[lvl]+').','Starta nytt pussel',fn);
+$('#clear').onclick=()=>{if(S.done)return;ask('Börja om?','Allt du har fyllt i försvinner. Pusslet är detsamma.','Töm brädet',clearAll)};
+const clearAll=()=>{S.cur=S.giv.slice();S.notes=S.notes.map(()=>0);hist=[];render();save()};
+$('#new').onclick=()=>askNew(S.lvl,()=>newGame(S.lvl));$('#again').onclick=()=>newGame(S.lvl);
+document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>askNew(b.dataset.d,()=>{try{localStorage.setItem('suguru-lvl',b.dataset.d)}catch(e){}newGame(b.dataset.d)}));
 const setMode=m=>{mode=m;document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))};
 document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 ['showErr','colors'].forEach(id=>{$('#'+id).onchange=()=>{try{localStorage.setItem('suguru-'+id,$('#'+id).checked?'1':'0')}catch(e){}render()}});
 try{if(localStorage.getItem('suguru-showErr')==='1')$('#showErr').checked=true;if(localStorage.getItem('suguru-colors')==='0')$('#colors').checked=false}catch(e){}
 document.addEventListener('keydown',e=>{
-  if(!S||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(!S||$('#ask').open||e.metaKey||e.ctrlKey||e.altKey)return;
   if(/^[1-5]$/.test(e.key)){if(sel>=0&&+e.key<=ctx.size[S.reg[sel]])enter(+e.key);e.preventDefault()}
   else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0'){enter(0);e.preventDefault()}
   else if(e.key==='n'||e.key==='N')setMode(mode==='v'?'n':'v');
@@ -360,7 +384,7 @@ document.addEventListener('keydown',e=>{
     if(e.key==='ArrowLeft'&&x>0)sel--;if(e.key==='ArrowRight'&&x<S.w-1)sel++;if(e.key==='ArrowUp'&&y>0)sel-=S.w;if(e.key==='ArrowDown'&&y<S.h-1)sel+=S.w}
     render();e.preventDefault()}
 });
-setInterval(()=>{if(!S||S.done||document.hidden)return;S.t++;const m=Math.floor(S.t/60),s=S.t%60;$('#time').textContent=m+':'+String(s).padStart(2,'0');if(S.t%10===0)save()},1000);
+setInterval(()=>{if(!S||S.done||document.hidden||$('#ask').open)return;S.t++;const m=Math.floor(S.t/60),s=S.t%60;$('#time').textContent=m+':'+String(s).padStart(2,'0');if(S.t%10===0)save()},1000);
 let saved=null;try{saved=JSON.parse(localStorage.getItem('suguru-v1'))}catch(e){}
 if(saved&&saved.reg&&SIZES[saved.lvl]){S=saved;build()}
 else{let l='medel';try{l=localStorage.getItem('suguru-lvl')||'medel'}catch(e){}newGame(SIZES[l]?l:'medel')}
