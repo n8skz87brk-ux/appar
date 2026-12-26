@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Kalorigissen – gissa hur många kalorier det är på tallriken.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#24497f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kalorigissen">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<script data-goatcounter="https://ekvardt.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<title>Kalorigissen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--duk:#24497f;--ink:#1a2233;--dim:#566076;--linje:#d9dce4;--p0:#c21f3a;--p1:#1f7a5c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;background:var(--duk) repeating-linear-gradient(0deg,#0000 0 9px,#ffffff12 9px 10px);color:var(--ink);font:17px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+main{max-width:560px;margin:auto;padding:max(12px,env(safe-area-inset-top,0px)) 14px max(28px,env(safe-area-inset-bottom,0px))}
+h1,h2,p{margin:0}h1{font-size:44px;line-height:1.05;font-weight:700;color:#fff}h2{font-size:26px;line-height:1.1}
+.kort{background:#fff;border-radius:18px;padding:16px;margin-top:12px;box-shadow:0 8px 20px #0003}
+.topp{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;margin-bottom:10px}
+.topp button{min-height:44px;padding:0 14px;border:1px solid #fff8;border-radius:12px;background:none}
+.foto{display:block;max-width:100%;max-height:48dvh;margin:auto;border-radius:18px;border:5px solid #fff;box-shadow:0 8px 20px #0004}
+.go{display:block;width:100%;min-height:54px;margin-top:14px;border:0;border-radius:14px;background:var(--duk);color:#fff;font-weight:700;font-size:18px}
+.go:disabled{background:#c3c9d5;cursor:default}
+.go.lätt{background:#e8ecf4;color:var(--ink)}
+.dim{color:var(--dim);font-size:15px}
+.val{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin:6px 0 14px}
+.val button{min-height:48px;border:2px solid var(--linje);border-radius:12px;background:#fff}
+.val [aria-pressed=true]{border-color:var(--duk);background:#e6edf8;font-weight:700}
+.namn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.namn input{width:100%;min-height:48px;padding:0 12px;border:2px solid var(--linje);border-radius:12px}
+.länk{border:0;background:none;padding:0;min-height:44px;text-decoration:underline;color:var(--duk)}
+.siffra{font-size:46px;line-height:1.1;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin-top:4px}
+.drag{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center;margin-top:8px}
+.drag button{height:52px;border:2px solid var(--linje);border-radius:12px;background:#fff;font-size:24px}
+input[type=range]{width:100%;height:48px;margin:0;accent-color:var(--f);touch-action:pan-y}
+.skala{position:relative;height:96px;margin:6px 22px 0}
+.skala i{position:absolute;left:0;right:0;top:46px;height:6px;border-radius:3px;background:var(--linje)}
+.nål{position:absolute;transform:translateX(-50%);text-align:center;font-size:14px;font-weight:700;line-height:1.1;white-space:nowrap}
+.nål::after{content:"";position:absolute;left:50%;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:currentColor}
+.nål.u{top:10px;padding-bottom:20px}.nål.u::after{bottom:0}
+.nål.n{top:52px;padding-top:18px}.nål.n::after{top:0}
+.rad{padding:8px 0;border-top:1px solid var(--linje);display:grid;grid-template-columns:1fr auto;gap:0 12px}
+.rad b{font-weight:500}.rad em{font-style:normal;color:var(--dim);font-size:14px}
+.bar{grid-column:1/-1;height:7px;border-radius:4px;background:#e0922f;margin-top:4px;min-width:2px}
+.dom{font-weight:700;margin-bottom:10px;text-align:center}
+.poäng{display:flex;justify-content:space-around;text-align:center;font-weight:700}
+.poäng span{display:block;font-size:44px;line-height:1.1}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}td,th{padding:7px 4px;border-top:1px solid var(--linje);text-align:right}td:first-child,th:first-child{text-align:left}
+.ver{color:#dfe8f7;font-size:14px;margin-top:18px}.ver a{color:inherit}
+.hjälte{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.hjälte img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:5px solid #dcc7a8;display:block}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+// [namn, gram eller mängd, kcal]. Allt är uppskattat från bilden. Summan räknas ut av spelet.
+const T=[
+{id:'biff',n:'Biff med klyftpotatis',d:[['Nötkött','150 g',270],['Rostad potatis med olja','120 g',155],['Dressing','1 msk',70],['Stekfett på köttet','1 tsk',40],['Champinjoner','40 g',35],['Grönsallad','30 g',5]]},
+{id:'mozzarella',n:'Tomat- och mozzarellasallad',d:[['Mozzarella','125 g',315],['Olivolja','1 msk',110],['Tomater','120 g',25],['Blad, lök och örter','60 g',10],['Gurka','40 g',5]],f:'Osten står för två tredjedelar av kalorierna.'},
+{id:'pizza',n:'Pizza margherita',d:[['Pizzabotten','240 g',640],['Mozzarella','100 g',250],['Olivolja','2 tsk',90],['Tomatsås','80 g',35]],f:'Mer än hälften sitter i botten, inte i osten.'},
+{id:'kyckling',n:'Kyckling med kapris och örtkräm',d:[['Kyckling','160 g',265],['Örtkräm','70 g',250],['Smör i skyn','15 g',110],['Kapris och lök','50 g',15],['Ärtskott','40 g',15]],f:'Klicken kräm ger nästan lika mycket som kycklingen.'},
+{id:'potatis',n:'Stekt filé med tärnad potatis',d:[['Rostad potatis','300 g',330],['Olja på potatisen','1½ msk',160],['Stekt filé','90 g',140],['Sallad och tomat','60 g',15]],f:'Potatisen och oljan ger mer än tre gånger så mycket som köttet.'},
+{id:'paj',n:'Paj med vaniljsås',d:[['Pajdeg','90 g',360],['Vaniljsås','130 g',170],['Fyllning','30 g',20]]},
+{id:'skagen',n:'Skagenröra på mörkt bröd',d:[['Skagenröra','110 g',230],['Brödskiva','55 g',130],['Smör','1 tsk',35]]},
+{id:'raggmunk',n:'Raggmunk med fläsk och lingon',d:[['Raggmunkar','300 g',510],['Stekt fläsk','90 g',270],['Rårörda lingon','70 g',60]]},
+{id:'biltema',n:'Pannkakor och fläsk på Biltema',d:[['Stekt fläsk','80 g',335],['Tre pannkakor','150 g',300],['Lingonsylt','130 g',220],['Sockerfri cola','',0]],f:'Fläsket slår pannkakorna, och colan bjuder på noll.'},
+{id:'kroketter',n:'Biff med potatiskroketter',d:[['Fyra kroketter','120 g',275],['Nötkött','110 g',200],['Kryddsmör','20 g',140],['Rödvinssås','50 g',40],['Rädisa','15 g',5]],f:'Den lilla klicken kryddsmör ger mer än två tredjedelar av vad köttet ger.'},
+{id:'tarta',n:'En bit av tårtan',u:'Gissa på en bit. Tårtan räcker till tio.',d:[['Vispgrädde','50 g',175],['Marsipan','30 g',135],['Tårtbotten','30 g',90],['Kräm och sylt','40 g',50]],f:'Hela tårtan landar på ungefär 4 500 kcal.'},
+{id:'kapris',n:'Stekt kött med kapris och potatis',d:[['Stekt kött','180 g',360],['Rostad potatis','180 g',200],['Olja på potatisen','2 tsk',90],['Sås','60 g',70],['Kapris','15 g',5]]},
+{id:'toast',n:'Svamptoast med rom',d:[['Krämig svampstuvning','150 g',225],['Två brödskivor','80 g',210],['Smör till stekning','2 tsk',75],['Rom','30 g',40]]},
+{id:'rakor',n:'Spaghetti med jätteräkor',d:[['Kokt spaghetti','220 g',340],['Olivolja','1½ msk',180],['Tre jätteräkor','100 g',95],['Chili, vitlök och persilja','20 g',10]],f:'Oljan ger nästan dubbelt så mycket som räkorna.'},
+{id:'korv',n:'Korv med mos',d:[['Två korvar','140 g',380],['Potatismos','200 g',230],['Senap','1 msk',20],['Ketchup','1 msk',15]]},
+{id:'pepparbiff',n:'Pepparbiff med potatisgratäng',d:[['Nötkött','180 g',310],['Potatisgratäng','170 g',270],['Gräddsås','100 g',190],['Grönkål med olja','30 g',60],['Kvisttomater','70 g',15]]}
+];
+for(const t of T)t.k=t.d.reduce((s,x)=>s+x[2],0);
+const MAX=1500,NYCKEL='kalorigissen1',MINNE='kalorigissen-sedda',NAMN='kalorigissen-namn';
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const läs=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const skriv=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const tal=n=>String(n).replace(/\B(?=(\d{3})+$)/g,' ');
+const VER='<p class="ver"><a href="/ny/">← Provspelen</a> · Version 1.0 (prov) · 26 december 2026<br>Idé: Elisabeth. Kalorierna är uppskattade från bilderna av Claude, som är en AI och kan ha fel.</p>';
+let S=läs(NYCKEL),inst={antal:2,rundor:5},g=0,fråga=false;
+if(!S||!Array.isArray(S.ord)||S.ord.some(id=>!T.find(t=>t.id===id)))S=null;
+
+function blanda(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function nytt(namn){
+  let sedda=läs(MINNE);if(!Array.isArray(sedda))sedda=[];
+  const nya=blanda(T.filter(t=>!sedda.includes(t.id)).map(t=>t.id));
+  // Äldst sedda först när de nya tar slut
+  const gamla=sedda.filter(id=>T.some(t=>t.id===id));
+  S={namn,ord:blanda([...nya,...gamla].slice(0,inst.rundor)),i:0,g:[null,null],p:[0,0],fas:'gissa',hist:[]};
+  spara();
+}
+const spara=()=>skriv(NYCKEL,S);
+const vem=()=>{if(S.namn.length===1)return 0;const f=S.i%2;return S.g[f]===null?f:1-f};
+const fel=(x,k)=>Math.abs(x-k);
+
+function lås(){
+  const v=vem(),t=T.find(t=>t.id===S.ord[S.i]);S.g[v]=g;g=0;
+  if(S.namn.some((_,i)=>S.g[i]===null)){spara();rita();return}
+  const e=S.namn.map((_,i)=>fel(S.g[i],t.k)),bäst=Math.min(...e);
+  const få=S.namn.length===1?[e[0]<=t.k*.05?3:e[0]<=t.k*.1?2:e[0]<=t.k*.25?1:0]:e.map(x=>x===bäst?(x<=t.k*.1?2:1):0);
+  få.forEach((x,i)=>S.p[i]+=x);
+  S.hist.push({id:t.id,g:S.namn.map((_,i)=>S.g[i]),få});
+  S.fas='facit';
+  const m=(läs(MINNE)||[]).filter(x=>x!==t.id);m.push(t.id);skriv(MINNE,m);
+  spara();rita();scrollTo(0,0);
+}
+
+function start(){
+  const två=inst.antal===2;
+  return `<h1>Kalorigissen</h1><p style="color:#fff;margin-top:6px">Hur många kalorier är det på tallriken?</p>
+  <div class="hjälte">${['raggmunk','korv','pizza'].map(i=>`<img src="bilder/${i}.jpg" alt="">`).join('')}</div>
+  <div class="kort">${S?`<button class="go" data-a="fortsätt" style="margin:0 0 16px">Fortsätt spelet</button>`:''}
+  <p class="dim">Hur många spelar?</p><div class="val">${[[1,'En'],[2,'Två eller två lag']].map(([v,t])=>`<button data-a="antal" data-v="${v}" aria-pressed="${inst.antal===v}">${t}</button>`).join('')}</div>
+  ${två?`<div class="namn"><input id="n0" maxlength="12" placeholder="Spelare 1" aria-label="Namn på spelare eller lag 1" autocomplete="off"><input id="n1" maxlength="12" placeholder="Spelare 2" aria-label="Namn på spelare eller lag 2" autocomplete="off"></div>${läs(NAMN)?'<button class="länk" data-a="samma">Samma som förra gången</button>':''}`:''}
+  <p class="dim">Antal tallrikar</p><div class="val">${[5,10,T.length].map(v=>`<button data-a="rundor" data-v="${v}" aria-pressed="${inst.rundor===v}">${v===T.length?'Alla '+v:v}</button>`).join('')}</div>
+  <p class="dim">${två?'Gissa var för sig, titta inte på varandra. Närmast får 1 poäng, eller 2 om gissningen är inom 10 procent.':'Inom 5 procent ger 3 poäng, inom 10 ger 2 och inom 25 ger 1.'}</p>
+  <button class="go" data-a="starta">Starta</button></div>${VER}`;
+}
+const topp=()=>`<div class="topp"><span>Tallrik ${S.i+1} av ${S.ord.length}${S.namn.length>1?` · ${esc(S.namn[0])} ${S.p[0]}, ${esc(S.namn[1])} ${S.p[1]}`:` · ${S.p[0]} poäng`}</span><button data-a="meny">Meny</button></div>`;
+const färg=i=>`var(--p${i})`;
+
+function gissa(){
+  const t=T.find(t=>t.id===S.ord[S.i]),v=vem(),två=S.namn.length>1;
+  return `${topp()}<img class="foto" src="bilder/${t.id}.jpg" alt="${esc(t.n)}">
+  <div class="kort" style="--f:${färg(v)}"><h2 style="font-size:21px">${esc(t.n)}</h2>
+  <p class="dim">${t.u?esc(t.u)+' ':''}${två?`<b style="color:${färg(v)}">${esc(S.namn[v])} gissar</b>${S.g[1-v]!==null?`. ${esc(S.namn[1-v])} har låst sin gissning.`:''}`:'Dra till din gissning.'}</p>
+  <p class="siffra" id="s" aria-live="polite"></p>
+  <div class="drag"><button data-a="minus" aria-label="Minska med 10">−</button><input type="range" id="r" min="0" max="${MAX}" step="10" value="${g}" aria-label="Antal kilokalorier"><button data-a="plus" aria-label="Öka med 10">+</button></div>
+  <button class="go" id="lås" data-a="lås">Lås gissningen</button></div>`;
+}
+function nål(x,typ,text,c){return `<div class="nål ${typ}" style="left:${x/MAX*100}%;color:${c}">${text}</div>`}
+function facit(){
+  const t=T.find(t=>t.id===S.ord[S.i]),h=S.hist[S.hist.length-1],två=S.namn.length>1,störst=Math.max(...t.d.map(x=>x[2]));
+  const e=h.g.map(x=>fel(x,t.k));let dom;
+  if(två)dom=e[0]===e[1]?`Lika nära! ${h.få[0]} poäng var.`:`${esc(S.namn[e[0]<e[1]?0:1])} är närmast och får ${Math.max(...h.få)} poäng.`;
+  else dom=h.få[0]?`${e[0]?e[0]+' kcal ifrån':'Mitt i prick'}. ${h.få[0]} poäng!`:`${e[0]} kcal ifrån. Ingen poäng den här gången.`;
+  const nära=två&&Math.abs(h.g[0]-h.g[1])<330;
+  return `${topp()}<img class="foto" style="max-height:30dvh" src="bilder/${t.id}.jpg" alt="${esc(t.n)}">
+  <div class="kort"><p class="dim" style="text-align:center">Ungefär</p><p class="siffra" style="margin:0">${tal(t.k)} kcal</p>
+  <p class="dom">${dom}</p>
+  <div class="skala"${nära?' style="height:134px"':''}><i></i>${nål(t.k,'u','Facit','#1a2233')}${h.g.map((x,i)=>`<div class="nål n" style="left:${x/MAX*100}%;color:${färg(i)};${nära&&i===(h.g[0]<=h.g[1]?1:0)?'padding-top:56px;--l:54px':''}">${två?esc(S.namn[i]):'Du'}<br>${tal(x)}</div>`).join('')}</div>
+  </div><div class="kort">${[...t.d].sort((a,b)=>b[2]-a[2]).map(x=>`<div class="rad"><b>${esc(x[0])} <em>${esc(x[1])}</em></b><b>${x[2]}</b><div class="bar" style="width:${x[2]/störst*100}%"></div></div>`).join('')}
+  ${t.f?`<p style="margin-top:10px">${esc(t.f)}</p>`:''}
+  <button class="go" data-a="nästa">${S.i+1<S.ord.length?'Nästa tallrik':'Se resultatet'}</button></div>`;
+}
+function slut(){
+  const två=S.namn.length>1;
+  const rub=två?(S.p[0]===S.p[1]?'Oavgjort!':`${esc(S.namn[S.p[0]>S.p[1]?0:1])} vinner!`):`${S.p[0]} av ${S.ord.length*3} poäng`;
+  const snitt=S.namn.map((_,i)=>Math.round(S.hist.reduce((s,h)=>s+fel(h.g[i],T.find(t=>t.id===h.id).k),0)/S.hist.length));
+  return `<h1>${rub}</h1><div class="kort">${två?`<div class="poäng">${S.namn.map((n,i)=>`<div style="color:${färg(i)}"><span>${S.p[i]}</span>${esc(n)}</div>`).join('')}</div>`:''}
+  <p class="dim" style="margin-top:8px;text-align:center">Miss i snitt: ${två?S.namn.map((n,i)=>`${esc(n)} ${snitt[i]} kcal`).join(', '):snitt[0]+' kcal'}</p>
+  <table><tr><th>Tallrik</th><th>Facit</th>${S.namn.map((n,i)=>`<th style="color:${färg(i)}">${två?esc(n):'Du'}</th>`).join('')}</tr>${S.hist.map(h=>{const t=T.find(t=>t.id===h.id);return `<tr><td>${esc(t.n)}</td><td>${tal(t.k)}</td>${h.g.map(x=>`<td>${tal(x)}</td>`).join('')}</tr>`}).join('')}</table>
+  <button class="go" data-a="igen">Spela igen</button><button class="go lätt" data-a="hem">Till start</button></div>${VER}`;
+}
+function meny(){return `<h1>Meny</h1><div class="kort"><button class="go" data-a="tillbaka" style="margin:0">Fortsätt spelet</button><button class="go lätt" data-a="hem">Avsluta spelet</button></div>${VER}`}
+function siffra(){const r=document.getElementById('r');if(!r)return;r.value=g;document.getElementById('s').textContent=g?tal(g)+' kcal':'? kcal';document.getElementById('lås').disabled=!g}
+
+let vy=S?'spel':'start';
+function rita(){
+  app.innerHTML=vy==='start'||!S?start():fråga?meny():S.fas==='gissa'?gissa():S.fas==='facit'?facit():slut();
+  siffra();
+  if(S){const n=S.ord[S.i+1];if(n)new Image().src='bilder/'+n+'.jpg'}
+}
+app.addEventListener('input',e=>{if(e.target.id==='r'){g=+e.target.value;siffra()}});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=+b.dataset.v;
+  const fält=()=>[0,1].map(i=>document.getElementById('n'+i)?.value||'');
+  if(a==='minus'||a==='plus'){g=Math.max(0,Math.min(MAX,g+(a==='plus'?10:-10)));siffra();return}
+  if(a==='lås'){lås();return}
+  if(a==='samma'){const n=läs(NAMN)||[];[0,1].forEach(i=>document.getElementById('n'+i).value=n[i]||'');return}
+  if(a==='antal'||a==='rundor'){const n=fält();inst[a]=v;rita();[0,1].forEach(i=>{const f=document.getElementById('n'+i);if(f)f.value=n[i]});return}
+  if(a==='starta'){
+    if(inst.antal===1)nytt(['Du']);
+    else{const n=fält().map(x=>x.trim());if(n[0]||n[1])skriv(NAMN,n);nytt(n.map((x,i)=>x||'Spelare '+(i+1)))}
+    vy='spel';
+  }
+  if(a==='fortsätt')vy='spel';
+  if(a==='meny')fråga=true;
+  if(a==='tillbaka')fråga=false;
+  if(a==='nästa'){if(S.i+1<S.ord.length){S.i++;S.g=[null,null];S.fas='gissa';g=0}else S.fas='slut';spara()}
+  if(a==='igen'){inst={antal:S.namn.length,rundor:S.ord.length};nytt(S.namn)}
+  if(a==='hem'){S=null;spara();vy='start';fråga=false;g=0}
+  rita();scrollTo(0,0);
+});
+rita();
+}
+</script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>

@@ -38,6 +38,9 @@ För ett spel görs en provkopia i `/ny/`, t.ex. `/ny/sudoku/`, som provspelas i
 
 ## Versioner
 
+### Kalorigissen (`ny/kalori/`, provkopia)
+- **1.0 (prov)** – 26 december 2026. Första versionen, Elisabeths idé: en bild på en tallrik mat, gissa kalorierna med ett reglage (0–1 500). En spelare, två eller två lag på samma skärm; den som gissar först växlar varje tallrik. Två: närmast får 1 poäng, 2 om gissningen är inom 10 %, lika nära ger båda poäng. En: inom 5/10/25 % ger 3/2/1. 5, 10 eller alla 16 tallrikar, osedda först (`kalorigissen-sedda`); pågående spel sparas i telefonen. Efter svaret visas kalorierna per del. Rätterna ligger i `T` i sidans skript med mängd och kcal per del, uppskattade från bilderna av Claude; summan räknas ut av spelet. Bilderna är Peters egna, beskurna så att inga personer syns och sparade utan metadata (plats). Ny rätt: lägg bilden i `bilder/`, en rad i `T` och filnamnet i `sw.js`. Arbetsnamn. Saknar ännu föremål i `SAKER`; ikonen är en egen ritad tallrik på träbricka.
+
 ### Fia med knuff (`ny/fia/`, provkopia)
 - **1.0.1 (prov)** – 4 december 2026. Rutan Nytt spel lägger sig över hela skärmen i stället för bara över brädet – på telefonen hamnade knappen Starta utanför och gick inte att nå.
 - **1.0 (prov)** – 4 december 2026. Första versionen: klassiska Fia på ett 11×11-bräde med 40 rutor runt, fyra rutor in mot mål per färg. 2–4 spelare; varje färg är människa, dator eller av. Sexa (valbart: 1 eller 6) för att flytta ut, tre försök när ingen pjäs är ute, knuff skickar hem motståndaren, egen pjäs blockerar, exakt slag in i mål, sexa ger ett slag till (valbart). Ett enda möjligt drag görs automatiskt. Datorn väljer drag med en enkel bedömning (knuff, mål, ut ur boet, säkra rutor, hot från pjäser 1–6 steg bakom). Pågående spel sparas i telefonen. Saknar ännu föremål i `SAKER`; ikonen är ett eget ritat Fia-bräde med tärning på träbricka.

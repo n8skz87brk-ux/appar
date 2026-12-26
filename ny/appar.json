@@ -1,5 +1,5 @@
 {
-  "uppdaterad": "2026-12-16",
+  "uppdaterad": "2026-12-26",
   "kategorier": [
     {
       "id": "spel",
@@ -7,6 +7,27 @@
     }
   ],
   "appar": [
+    {
+      "id": "kalori",
+      "namn": "Kalorigissen",
+      "kategori": "spel",
+      "adress": "/ny/kalori/",
+      "ikon": "/ny/kalori/icon-192.png",
+      "knapp": "Öppna spelet",
+      "kort": "Hur många kalorier är det på tallriken? Närmast vinner.",
+      "text": "Titta på en tallrik mat och gissa hur många kalorier den innehåller. Spela själv, två mot varandra eller i lag – närmast får poäng, och den som är inom 10 procent får dubbelt. Efteråt visas vad varje del av rätten ger. 16 riktiga tallrikar, och spelet visar dem ni inte sett först. Kalorierna är uppskattade från bilderna.",
+      "version": "1.0 (prov)",
+      "status": "Ny, under provspelning",
+      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
+      "andringar": [
+        {
+          "datum": "2026-12-26",
+          "typ": "ny",
+          "version": "1.0",
+          "text": "Kalorigissen, nu under provspelning"
+        }
+      ]
+    },
     {
       "id": "glasyr",
       "namn": "Glasyr",
