@@ -38,6 +38,9 @@ För ett spel görs en provkopia i `/ny/`, t.ex. `/ny/sudoku/`, som provspelas i
 
 ## Versioner
 
+### Harpan (`ny/harpan/`, provkopia)
+- **1.0 (prov)** – 26 december 2026. Första versionen: Klondike med sju högar, vänd ett eller tre kort, fritt antal omvändningar. Tryck flyttar kortet dit det passar, eller dra. Ångra (räknas som drag), tips och *Lägg ut resten*. Givarna är numrerade 1–9999 och blandas av numret (`slump`/`nyGiv`) – ändra inte blandningen, då stämmer varken `LOSBAR` eller skickade utmaningar. `LOSBAR` är en bit per giv för dem som har en funnen lösning: 8 321 med ett kort, 7 603 med tre; övriga är okända, inte bevisat omöjliga. Utmaning skickas som länk (`?giv=&v=&k=&t=&d=`): flest utlagda kort vinner, sedan kortast tid. Pågående spel, val och statistik sparas i telefonen.
+
 ### Kalorigissen (`ny/kalori/`, provkopia)
 - **1.0 (prov)** – 26 december 2026. Första versionen, Elisabeths idé: en bild på en tallrik mat, gissa kalorierna med ett reglage (0–1 500). En spelare, två eller två lag på samma skärm; den som gissar först växlar varje tallrik. Två: närmast får 1 poäng, 2 om gissningen är inom 10 %, lika nära ger båda poäng. En: inom 5/10/25 % ger 3/2/1. 5, 10 eller alla 16 tallrikar, osedda först (`kalorigissen-sedda`); pågående spel sparas i telefonen. Efter svaret visas kalorierna per del. Rätterna ligger i `T` i sidans skript med mängd och kcal per del, uppskattade från bilderna av Claude; summan räknas ut av spelet. Bilderna är Peters egna, beskurna så att inga personer syns och sparade utan metadata (plats). Ny rätt: lägg bilden i `bilder/`, en rad i `T` och filnamnet i `sw.js`. Arbetsnamn. Saknar ännu föremål i `SAKER`; ikonen är en egen ritad tallrik på träbricka.
 

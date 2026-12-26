@@ -8,6 +8,27 @@
   ],
   "appar": [
     {
+      "id": "harpan",
+      "namn": "Harpan",
+      "kategori": "spel",
+      "adress": "/ny/harpan/",
+      "ikon": "/ny/harpan/icon-192.png",
+      "knapp": "Öppna spelet",
+      "kort": "Patiensen med sju högar. Utmana en vän på exakt samma giv.",
+      "text": "Den klassiska patiensen: bygg upp varje färg från ess till kung. Vänd ett eller tre kort, tryck på ett kort så flyttas det dit det passar, och ångra eller be om tips när det kör ihop sig. Varje giv har ett nummer, så du kan skicka den till en vän och se vem som klarar den bäst.",
+      "version": "1.0 (prov)",
+      "status": "Ny, under provspelning",
+      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
+      "andringar": [
+        {
+          "datum": "2026-12-26",
+          "typ": "ny",
+          "version": "1.0",
+          "text": "Harpan, nu under provspelning"
+        }
+      ]
+    },
+    {
       "id": "kalori",
       "namn": "Kalorigissen",
       "kategori": "spel",
