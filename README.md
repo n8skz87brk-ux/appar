@@ -12,6 +12,8 @@ Peters appar – https://peter.ekvardt.se
 
 **Startsidan är "verkstaden"** (sedan 12 november 2026): överst en arbetsbänk med ett föremål per spel (kategorin `spel`). Appar och spel skiljs åt: menyn har både Appar och Spel, och kategorin Idrott visas som Appar (`RUBRIK` i skriptet); föremålen ritas i `SAKER` i sidans skript, namn och texter läses från `/appar.json`. Samma föremål används i korten och inforutan längre ner. En app utan eget föremål visas med sin ikon. `/spelbordet/` skickar vidare till startsidan.
 
+**Ny startsida under prov** (sedan 26 december 2026): `/ny/startsida/` heter "Din tur!" med underrubriken "Spel, pyssel och skojigheter" och visar bara spel. Apparna (Americano) har fått en egen sida, `/ny/startsida/appar/`, som länkas från sidfoten. Båda läser `/appar.json`. Sidorna är dolda för sökmotorer, saknar besöksräknare och länkas inte från `/ny/`, eftersom den skickas till provspelare. Vid flytt till huvudsidan: ta bort `noindex` och `devbar`, lägg tillbaka GoatCounter och ändra länkarna `/ny/startsida/` till `/`.
+
 **Ikonerna** (`icon-180/192/512.png` i varje app, `icon-r-…` i Americano) är samma föremål som på bänken, ritade på en träbricka. De görs från `SAKER` i `index.html`: föremålet läggs på 76 % av en 512-ruta med träbakgrund och skalas sedan ner. Ett nytt spel får sitt föremål i `SAKER` först, sedan ikonen. Glenn och Musikquiz i `/ny/` har kvar sina gamla ikoner tills de fått föremål.
 
 ### Småfix eller större ändring?
