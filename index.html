@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Peter Ekvardt</title>
+<title>Din tur! – spel, pyssel och skojigheter</title>
+<meta name="description" content="Gratis spel som kräver inget konto och sparar allt i din egen telefon eller dator.">
+<meta property="og:title" content="Din tur! – spel, pyssel och skojigheter">
+<meta property="og:description" content="Gratis spel som kräver inget konto och sparar allt i din egen telefon eller dator.">
+<meta property="og:url" content="https://peter.ekvardt.se/">
+<meta property="og:type" content="website">
 <link rel="icon" href="/americano/icon-r-192.png">
 <link rel="apple-touch-icon" href="/americano/icon-r-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -218,6 +223,13 @@ footer.site a{color:#fff}
 @keyframes land{from{opacity:0;transform:translateY(calc(var(--y,0px) - 28px)) scale(1.12)}to{opacity:1;transform:translateY(var(--y,0px))}}
 @media (prefers-reduced-motion: reduce){.thing{animation:none}.thing .obj{transition:none}}
 .news{padding-top:36px}
+.paper h1.namn{font-size:clamp(56px,11vw,88px);line-height:.95;letter-spacing:-0.035em}
+.paper .under{font-family:var(--display);font-weight:600;font-size:clamp(20px,2.8vw,25px);line-height:1.25;margin:14px 0 0;text-wrap:balance}
+.cat-h{display:none}
+.tipsa{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:16px}
+.tipsa p{margin:0;font-size:16px;font-weight:600;line-height:1.45;flex:1 1 230px}
+.tipsa .btn{background:#1D5A84;color:#fff;min-height:44px;padding:0 20px;font-size:15px}
+footer.site a{color:inherit}
 </style>
 <script data-goatcounter="https://ekvardt.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -226,9 +238,8 @@ footer.site a{color:#fff}
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top">Peter Ekvardt</a>
+    <a class="brand" href="#top">Din tur!</a>
     <nav aria-label="Huvudmeny">
-      <a href="#appar">Appar</a>
       <a href="#sek-spel">Spel</a>
       <a href="#tyck-till">Tyck till</a>
       <a href="#om">Om mig</a>
@@ -244,9 +255,13 @@ footer.site a{color:#fff}
     <div class="wrap">
       <div class="top-row">
         <div class="paper">
-          <h1 id="bench-h">Appar och spel jag har byggt för mig själv och mina vänner.</h1>
-          <p class="lead">De är gratis, kräver inget konto och sparar allt i din egen telefon eller dator.</p>
-          <p class="hint">Plocka upp något från bänken.</p>
+          <h1 class="namn" id="bench-h">Din tur!</h1>
+          <p class="under">Spel, pyssel och skojigheter</p>
+          <p class="lead">Gratis, kräver inget konto och sparar allt i din egen telefon eller dator.</p>
+          <div class="tipsa">
+            <p>Gillar du spelen? Berätta gärna för en kompis, så blir det deras tur.</p>
+            <button class="btn" type="button" id="tipsa">Tipsa en kompis</button>
+          </div>
         </div>
       </div>
       <ul class="things" id="saker" aria-label="Spelen som föremål på arbetsbänken"></ul>
@@ -265,9 +280,9 @@ footer.site a{color:#fff}
 
   <section id="appar" class="band apps">
     <div class="wrap">
-      <h2>Appar och spel</h2>
-      <p class="lead">Öppna appen direkt, eller lägg den på hemskärmen så ligger den där som en vanlig app. Ingen App Store behövs.</p>
-      <div id="kategorier"><p class="empty">Laddar apparna …</p></div>
+      <h2>Alla spel</h2>
+      <p class="lead">Öppna spelet direkt, eller lägg det på hemskärmen så ligger det där som en vanlig app. Ingen App Store behövs.</p>
+      <div id="kategorier"><p class="empty">Laddar …</p></div>
     </div>
   </section>
 
@@ -277,7 +292,7 @@ footer.site a{color:#fff}
         <p class="eyebrow">Tyck till</p>
         <h2>Vad tycker du om spelen?</h2>
         <p class="lead">Spelen blir bättre av att någon annan än jag spelar dem. Hittade du en bugg, blev något krångligt, eller har du en idé om en ny fråga eller ett nytt spel? Ros och ris uppskattas lika mycket.</p>
-        <p class="lead">Skriv gärna vilken version du spelade, den står på varje app.</p>
+        <p class="lead">Skriv gärna vilken version du spelade, den står på varje spel.</p>
       </div>
       <form id="tyck-form" novalidate>
         <div class="field">
@@ -309,7 +324,7 @@ footer.site a{color:#fff}
       <div class="txt">
         <h2>Om mig</h2>
         <p class="lead">Jag har jobbat hela livet med IT, mest med att sälja konsulter till andra. Numera är jag min egen uppdragsgivare – den mest krävande kund jag haft. Idéerna kommer från padelbanan, middagsbordet och kvällarna med Elisabeth. AI:n skriver koden, jag bestämmer hur det ska bli och provspelar tills det sitter.</p>
-        <p class="ai">Apparna är byggda tillsammans med Claude. Claude är AI och kan göra misstag. Det kan jag också.</p>
+        <p class="ai">Spelen är byggda tillsammans med Claude. Claude är AI och kan göra misstag. Det kan jag också.</p>
       </div>
     </div>
   </section>
@@ -325,7 +340,7 @@ footer.site a{color:#fff}
 
 <footer class="site">
   <div class="wrap">
-    <span>peter.ekvardt.se</span>
+    <span>peter.ekvardt.se · <a href="/appar/">Appar</a></span>
     <span id="uppdaterad"></span>
   </div>
 </footer>
@@ -399,9 +414,12 @@ footer.site a{color:#fff}
   var APPAR = {};
   // Prov: appar och spel skiljs åt. Kategorin idrott visas som Appar tills appar.json ändras.
   var RUBRIK = {idrott:'Appar', spel:'Spel'};
+  // Startsidan visar bara spel, /appar/ visar resten.
+  var VISA_SPEL = true;
+  function bara(data){ data.appar = data.appar.filter(function(a){ return (a.kategori === 'spel') === VISA_SPEL; }); return data; }
 
-  fetch('/appar.json', {cache:'no-cache'}).then(function(r){ return r.json(); }).then(visa).catch(function(){
-    document.getElementById('kategorier').innerHTML = '<p class="empty">Apparna kunde inte laddas. Ladda om sidan.</p>';
+  fetch('/appar.json', {cache:'no-cache'}).then(function(r){ return r.json(); }).then(bara).then(visa).catch(function(){
+    document.getElementById('kategorier').innerHTML = '<p class="empty">Sidan kunde inte laddas. Ladda om sidan.</p>';
     document.getElementById('news').innerHTML = '';
   });
 
@@ -476,7 +494,7 @@ footer.site a{color:#fff}
     nytt.sort(function(x,y){ return (y.c.datum||'').localeCompare(x.c.datum||''); });
     document.getElementById('news').innerHTML = nytt.slice(0,3).map(function(n){
       var typ = n.c.typ === 'ny' ? 'ny' : 'uppdaterad';
-      return '<li><a href="#app-'+n.a.id+'"><div class="meta"><span class="pill '+typ+'">'+(typ==='ny'?'Ny app':'Uppdaterad')+'</span>' +
+      return '<li><a href="#app-'+n.a.id+'"><div class="meta"><span class="pill '+typ+'">'+(typ==='ny'?'Nytt spel':'Uppdaterad')+'</span>' +
         '<span class="date">'+esc(datum(n.c.datum))+'</span></div>' +
         '<span class="txt"><strong>'+esc(n.a.namn)+'</strong> – '+esc(n.c.text)+'</span></a></li>';
     }).join('') || '<li class="empty">Inget nytt just nu.</li>';
@@ -489,6 +507,15 @@ footer.site a{color:#fff}
 
     kopplaHemskarm();
   }
+
+  // Tipsa en kompis (på lappen): telefonens delningsruta, annars kopieras länken
+  document.getElementById('tipsa').addEventListener('click', function(){
+    var b = this, url = 'https://peter.ekvardt.se/';
+    function klar(t){ b.textContent = t; setTimeout(function(){ b.textContent = 'Tipsa en kompis'; }, 4000); }
+    if(navigator.share){ navigator.share({title:'Din tur!', text:'Din tur! Spel, pyssel och skojigheter:', url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){ klar('Länken är kopierad'); }, function(){ klar('peter.ekvardt.se'); }); }
+    else klar('peter.ekvardt.se');
+  });
 
   // Hemskärmsguiden
   var d = document.getElementById('installera');
