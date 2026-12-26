@@ -222,6 +222,8 @@ footer.site a{color:#fff}
 .paper h1.namn{font-size:clamp(56px,11vw,88px);line-height:.95;letter-spacing:-0.035em}
 .paper .under{font-family:var(--display);font-weight:600;font-size:clamp(20px,2.8vw,25px);line-height:1.25;margin:14px 0 0;text-wrap:balance}
 .cat-h{display:none}
+.tipsa{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:32px}
+.tipsa p{margin:0;font-size:17px}
 footer.site a{color:inherit}
 </style>
 </head>
@@ -273,6 +275,10 @@ footer.site a{color:inherit}
       <h2>Alla spel</h2>
       <p class="lead">Öppna spelet direkt, eller lägg det på hemskärmen så ligger det där som en vanlig app. Ingen App Store behövs.</p>
       <div id="kategorier"><p class="empty">Laddar …</p></div>
+      <div class="tipsa">
+        <p><strong>Gillar du spelen?</strong> Berätta gärna för en kompis, så blir det deras tur.</p>
+        <button class="btn btn-soft" type="button" id="tipsa">Tipsa en kompis</button>
+      </div>
     </div>
   </section>
 
@@ -497,6 +503,15 @@ footer.site a{color:inherit}
 
     kopplaHemskarm();
   }
+
+  // Tipsa en kompis: telefonens delningsruta, annars kopieras länken
+  document.getElementById('tipsa').addEventListener('click', function(){
+    var b = this, url = 'https://peter.ekvardt.se/';
+    function klar(t){ b.textContent = t; setTimeout(function(){ b.textContent = 'Tipsa en kompis'; }, 4000); }
+    if(navigator.share){ navigator.share({title:'Din tur!', text:'Din tur! Spel, pyssel och skojigheter:', url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){ klar('Länken är kopierad'); }, function(){ klar('peter.ekvardt.se'); }); }
+    else klar('peter.ekvardt.se');
+  });
 
   // Hemskärmsguiden
   var d = document.getElementById('installera');
