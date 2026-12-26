@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Harpan – patiensen med sju högar. Numrerade givar, så att du kan utmana en vän på samma giv.">
+<meta name="theme-color" content="#123f3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Harpan">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>Harpan</title>
+<style>
+  :root{--ink:#f3ead6;--gold:#e8b649;--muted:#a9c4b8;--red:#b3261e;--black:#1d2326}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{background:radial-gradient(circle at 50% 0%,#1f6258,#0d302c 85%);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex;flex-direction:column;height:100dvh;
+    padding:env(safe-area-inset-top) max(6px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px,env(safe-area-inset-left));
+    -webkit-user-select:none;user-select:none}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px;font-size:15px;font-variant-numeric:tabular-nums}
+  .bar span{white-space:nowrap}
+  .bar small{color:var(--muted);font-size:13px}
+  #board{position:relative;flex:1;min-height:0;touch-action:none}
+  .slot,.c{position:absolute;left:0;top:0;width:var(--w);height:var(--h);border-radius:calc(var(--w)*.11)}
+  .slot{border:1.5px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.1)}
+  .slot svg{width:48%;opacity:.28}
+  .c{background:#fffdf6;box-shadow:0 1px 3px rgba(0,0,0,.45),0 0 0 .5px rgba(0,0,0,.35);transition:transform .2s ease-out;color:var(--black);cursor:pointer;overflow:hidden}
+  .c.red{color:var(--red)}
+  .c b{position:absolute;left:7%;top:2%;font-size:calc(var(--w)*.44);line-height:1.05;font-weight:700;letter-spacing:-.06em}
+  .c .s1{position:absolute;right:7%;top:5%;width:29%}
+  .c .s2{position:absolute;left:22%;bottom:6%;width:56%}
+  .c svg{fill:currentColor;display:block}
+  .c.down{background:#8c3b2e;box-shadow:0 1px 3px rgba(0,0,0,.45),0 0 0 .5px rgba(0,0,0,.5),inset 0 0 0 calc(var(--w)*.05) #f3e3c3,inset 0 0 0 calc(var(--w)*.075) #6d2a20}
+  .c.down b,.c.down .s1,.c.down .s2{display:none}
+  .c .hp{display:none;position:absolute;left:25%;top:22%;width:50%;color:#f0cf86}
+  .c.down .hp{display:block}
+  .c.drag{transition:none;box-shadow:0 8px 18px rgba(0,0,0,.5)}
+  .c.hint,.slot.hint{outline:3px solid var(--gold);outline-offset:-1px;animation:p .7s 3 alternate}
+  @keyframes p{to{outline-color:#fff3c4}}
+  .c b.lg{font-size:calc(var(--w)*.37);top:4%}
+  @media (prefers-reduced-motion:reduce){.c{transition:none}.c.hint,.slot.hint{animation:none}}
+  .msg{text-align:center;font-size:15px;min-height:22px;padding:2px 6px}
+  .controls{display:flex;justify-content:center;gap:8px;padding:6px 0 10px}
+  button{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;background:#efe1c2;color:#2b1a0e}
+  button:active{transform:translateY(1px)}
+  button.primary{background:var(--gold)}
+  button.ghost{background:rgba(255,255,255,.14);color:var(--ink)}
+  button:disabled{opacity:.4}
+  button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7dd1;outline-offset:2px}
+  [hidden]{display:none!important}
+  .overlay{position:fixed;inset:0;background:rgba(5,20,18,.72);display:flex;align-items:center;justify-content:center;z-index:1000;padding:14px}
+  .card{background:linear-gradient(#f7eed9,#eadcbb);color:#2b1a0e;border-radius:18px;padding:22px 20px;max-width:420px;width:100%;text-align:center;max-height:94dvh;overflow:auto}
+  .card h1{margin:0 0 2px;font-size:30px}
+  .card p{margin:8px 0;line-height:1.45}
+  .ver{color:#6d5836;font-size:13px;margin-bottom:12px}
+  .card a{color:inherit}
+  .card>button{display:block;width:100%;margin:8px 0}
+  .card button:not(.primary):not(.seg button){background:#dccba3}
+  .seg{display:flex;background:#d9c79d;border-radius:10px;padding:3px;margin:8px 0}
+  .seg button{flex:1;background:none;padding:9px 4px;font-size:15px}
+  .seg button[aria-pressed=true]{background:#fffdf6}
+  label.chk{display:flex;gap:10px;align-items:center;text-align:left;font-size:15px;padding:8px 2px}
+  .chk input{width:22px;height:22px;flex:none;accent-color:#1f6258}
+  .giv{display:flex;gap:8px;margin:8px 0}
+  .giv input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid #b39d6c;background:#fffdf6;color:inherit;-webkit-user-select:text;user-select:text}
+  .stat{font-size:14px;color:#5b4528}
+  details{text-align:left;font-size:15px;line-height:1.45;margin-top:10px}
+  summary{cursor:pointer;font-weight:600;text-align:center;padding:6px}
+  .res{background:#fffdf6;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.5}
+  @media (orientation:landscape) and (max-height:520px){
+    .bar{padding:3px 4px}.controls{position:fixed;left:max(8px,env(safe-area-inset-left));bottom:8px;flex-direction:column;z-index:500;padding:0}
+    .controls button{padding:9px 12px;font-size:15px}.msg{min-height:0}}
+</style>
+<script data-goatcounter="https://ekvardt.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="bar"><button class="ghost" id="menuBtn" style="padding:7px 14px">Meny</button>
+  <span><small>Giv</small> <span id="bGiv"></span></span><span><small>Tid</small> <span id="bTid"></span></span><span><small>Drag</small> <span id="bDrag"></span></span></div>
+<div id="board"></div>
+<div class="msg" id="msg" role="status"></div>
+<div class="controls"><button class="ghost" id="undo">Ångra</button><button class="ghost" id="tips">Tips</button><button class="primary" id="auto" hidden>Lägg ut resten</button></div>
+
+<div class="overlay" id="menu" hidden><div class="card">
+  <h1>Harpan</h1>
+  <div class="ver"><a href="../">&larr; Fler spel på Din tur!</a> · version <span id="ver"></span></div>
+  <button class="primary" id="cont">Fortsätt</button>
+  <button id="ny">Ny giv</button>
+  <div class="seg" role="group" aria-label="Kort att vända"><button id="d1">Vänd ett kort</button><button id="d3">Vänd tre kort</button></div>
+  <label class="chk"><input type="checkbox" id="bara">Dela bara ut givar som bevisligen går att lägga ut</label>
+  <form class="giv" id="givF"><input id="givN" inputmode="numeric" maxlength="4" placeholder="Givens nummer, 1–9999" aria-label="Givens nummer"><button style="background:#dccba3">Spela</button></form>
+  <div id="pagar"><button class="plain" id="om" style="width:100%;margin:4px 0">Börja om samma giv</button><button class="plain" id="ge" style="width:100%;margin:4px 0">Avsluta och visa resultat</button></div>
+  <div class="stat" id="stat"></div>
+  <details><summary>Så spelar du</summary>
+    <p><b>Målet:</b> bygg upp varje färg från ess till kung på de fyra platserna uppe till vänster.</p>
+    <p><b>Högarna:</b> lägg korten i fallande ordning, varannan röd och svart. En hel rad kan flyttas tillsammans. Bara en kung får läggas på en tom plats.</p>
+    <p><b>Talongen</b> uppe till höger: tryck för att vända kort. När den är slut vänder du om den, så många gånger du vill.</p>
+    <p><b>Flytta:</b> tryck på ett kort så flyttas det dit det passar bäst, eller dra det dit du vill ha det. Du kan också dra tillbaka ett utlagt kort.</p>
+    <p><b>Drag:</b> varje flytt, vändning och ångrat steg räknas som ett drag.</p>
+    <p><b>Utmana en vän:</b> varje giv har ett nummer. När du är klar kan du skicka den, så får din vän exakt samma kort. Flest utlagda kort vinner, och vid lika vinner den snabbaste.</p>
+  </details>
+</div></div>
+
+<div class="overlay" id="slut" hidden><div class="card">
+  <h1 id="sT"></h1><div class="res" id="sR"></div><p id="sJ" hidden></p>
+  <button class="primary" id="dela">Utmana en vän på samma giv</button>
+  <button id="nyS">Ny giv</button><button class="plain" id="omS">Spela samma giv igen</button><button class="plain" id="menS">Meny</button>
+</div></div>
+
+<div class="overlay" id="utm" hidden><div class="card">
+  <h1>Du är utmanad!</h1><div class="res" id="uR"></div>
+  <p>Du får exakt samma kort. Flest utlagda kort vinner, och vid lika vinner den snabbaste.</p>
+  <p id="uV" class="stat">Ditt pågående spel avslutas om du antar utmaningen.</p>
+  <button class="primary" id="uJa">Anta utmaningen</button><button class="plain" id="uNej">Inte nu</button>
+</div></div>
+
+<script>
+const VERSION='1.0', KEY='peter-harpan-v1', STAT='peter-harpan-stat', VAL='peter-harpan-val';
+// Vilka av givarna 1–9999 som har en funnen lösning (en bit per giv), för ett respektive tre kort.
+const LOSBAR={1:"/v//0Pf+293//r9+Xf/7/7F5u9vf793997/9///rurv/9/+f/9/9v31f9H7fvn9fef+bt+9vvtv/u/b9/369/+9++/6/H+/3/yb7+e/3ve3zbf7f33/4/35+9//7n/a7/d7c/3b/99W+n/X9+/v7tT96L/////39/5///+/5//9/v+7//Ot7/6/6///vx9f5v/3/29/f/93//6/3q8/7fdv+l/93f9/75//3//ff7/3/9Xv3/5/t+f/99//+/f/V/Se593h+/ff/vt/f7fP///3/7v+r/+93//vv797u99TvW3///53+/91//e5v/7b/b+v/7b/97//37/X///n/Pt/vOb9P////5337v773lfbvvf9/fv/+/u//r+fv7tf7z+/f/v/n/75ud/f2X/3//v3e+3ffvX6Z/9/n/x/j/9b/v3/+He//2f/33f/5+vnt7nXW/77r/v//t/vv/7/4P/jx71W+/zr7vf97Znt7fb//f3///e3e//+f//bq//7/3/vXbt/L/f3/9Vr9/7/Lv//vXtX2n37X+/3//dX/b//+7/ub6b9/RvfH/v///z/797v//VP/+///1vh7fL/ze/f3/7b/23/7rb7/6/73Ju9//2/tx/8/93+v/u/+P//r/+/N9/v/3///+f9t7/n/+f772t8//7/ff+//P9//9f9z7//td/Pfj7fL7/+3f/5/9/f3/v//d//0///f/39f3b7e/a9//y9tN+7/zd/v/37f2/+/9/+N9t/6x7Z/93n///3/f/2+9/2/0//+x////77/f/5//+/p/f/39/375u/u+/+15V/7b979t517//V/r////v/r//3t///q7/X37/9/u7+/frv7X/1/+//x//99//e/vd/Wf1+nv/Pp3/vvfr/ff3V2z/PD7//2f///3/7/b/vt7S6x78//7v+r//r+ff/17f//99d/7673v/fbd/f7///9///39n//9f9//73v/b//W/Vl99+//99/nm9W/v9Zdf//+///Z//6u+//f/9vqx/UT7//5/b+b/X/fn6beuf///b//c/3/7v+/+f31+37/z79/+fWX/9/873/33/92bXW7//z/f6rv9937/vvFPdf////v/ff/93/f///9/8/+r/fv/5/37v5bfz7/d//7//1vu//3v/m//////vX/3zfn7+/d/9vu+X976/7/98v/+7d6/1/N3/3/2/Vf/r3/+/f/7G+j/3f79n2s7/vv+/u/b9/v//69+fv+d/9l4/7tf/6f7/+o8+/v/97//7//vf3//2/7N5t9n//3+/v//X///X//5+3f/+7/7+vvee3+7rm5+/7+Hvf1/3v//319/f3//v7/6/b+/fe3///hzf//87n+/99j/p/+n+7fv/2/3///7/1333X/3Zvf//7v/+//3rn/X/3/373+/f/ve7/9/f/fv/vn/N2+/u9++v31d+/+vv/f+//v/+9Xz3/X9733/933/2vv//9f9rX/eb//u+/++/73/z//XX7+/qez479/+f+9+z+n2v9/79+zX/fd/v+//5f/5/6///T/77Y/79vv79N/+y/e//X7/+///9315/9/92P/+W/n91//fb//27/Nr/76/bPt//fv9XX/vv//t//79///f6//9+7p3//fvnv1/11X/7v7/0=",3:"2vv1kPPf+rX93Lr61vm7/zVrm9+/y131/6199/9rup+/1/2//9/9rz1f8H7/Jnl/b9+evv+nv9n/+/D9/26t/89++/67ne/19S7fea/nv+3yVf7fX//4+3r7/+//n/afvX78/mb+99W/H/X1//v7sz1+L+rdb/z9fz/f9/ng/v9/v2v/eOt5+y/e//vv59fzvvl90ZXf7t2/d+e2qs67Z9v2jf8bf17/5//3//ff7fnu/Tn37x/p+f/90+v+/fd1/K/9//x7Pf9/ux/UbfN///3/7v++/e9z9/r/797v99WvGn///7nqfv1/XG9v/pa/byv/7X/N6//3/2W35zWvvv7vuY5H//5/7W3bv77H1eZvtf9+/Lv+/v/7r39vzp/7j+/P/v83/6ruYbf2Xf3/+FVP0nffvVyZ/tfnn43S+5b7v32WPcu3nf/33f/88vnN6n/W/v7q/+v/5/7t7f3oP/zxr9W+/zxbve17Rqs7fTb/bz9//a/ct+2/f/6qb/z91/tTXt/Lvf/t8Vr9+77rru3vDtW2lfrX273vf9X/b/1c7/+a6Z9/z/Kn+v9//n/79ru7/ff3+2//wnpqfm/je/fX/5Z7Wxv7/ahv+/r5Na9/ff2tp/+/p2+v5uX+f//L7Yvd/96f/v//+f/l7Pi++/w7y9o/877fa+vuP9//td9zb98lV3Pfj7fJ6/+zffr//3vnLv8/d+/Gt7/e/0df3L7X9S9/7y8tN+7/zd//L/72m/+39v6N9t/Sx/dG93F+r9//X7289f1/2//+x/zj//+/DH7/5+/p/Pn39+//5r7u//+19X/5797595F717F/r/e3/v/Lfv35//3Lz831779++5+//vvjT/l3r9vZv9999cS9tZ/Xf1+kvdHJX+v/d7ZVf1U0z/XDr/23ff9f/+63b/vtqy69b8616nY7ffry+dux/f1/x9WXz6/3v/fb57Zr/a+5d///9n3/+P//97mn17//2dV0c5Z7v993h29G/v9d/X37+7//Zn3+u+/vd/9vrx6UH9/2p7P8b7X7fv4bf3br//f//P/535r/d0f708360y7tv//WX/9f9V//zn/d2yf3bjc3+fyrr9/377vvVvd///+fv9v6/93/W//3l/u/878Tvvp/Xr+9bfzz/Zv77t73vv//1H/k3O///8vW/3z/37+8f/9uu+f977+5/789be6f7f1foaX3fwVVv/rX/+//faeey/Xb7/3md5rPt9+Y3688r3c69+/N/f/98S/7tP+6X6/+pb+6p597+v/3nvS///0/795t/n9338vrdfe+/Vf//Rm3f3+///qvvee1+7pmrX67+Hsfn/38/f319/f39vv79s3b/vfM/7//B3dX9+/l2399ibJ/v/87Xn9y/3/2/7exyn/W/15u/v//nb//b9rl7Wvv/3b3+9X/vW//97/vvi7/n/N2+/u//e//3d/++vvfc3f6v++5XzX6W9q31v5X/9yvu/3/dNpf/Ca///+/y+/7/v8//XXrO/iev+7/f/7r9+z+2yv9/792xT/fX+n+/2pPiT3q/f/X/rLY368vvr8d9/2/W/eW79////d345v98d2Pf8e/381f7fb7f+P3Nr2Z6Lbft//fv9fH//332t///92/ff49/de7t1//P/nvt/xpzf5u5+8="};
+/*LOGIK*/
+// Kort 0–51: färg*13+valör. Färg 0 spader, 1 hjärter, 2 ruter, 3 klöver. T = talongen, pos = antal vända.
+const R=c=>c%13, F=c=>Math.floor(c/13), rod=c=>F(c)===1||F(c)===2;
+function slump(a){return()=>{a=(a+0x6D2B79F5)|0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return(t^(t>>>14))>>>0}}
+function nyGiv(n,vand){
+  const d=[...Array(52).keys()],r=slump(n);
+  for(let i=51;i>0;i--){const j=Math.floor(r()*(i+1)/4294967296);[d[i],d[j]]=[d[j],d[i]]}
+  const s={n,vand,t:[],dn:[],f:[0,0,0,0],T:[],pos:0};let k=0;
+  for(let c=0;c<7;c++){s.t.push(d.slice(k,k+=c+1));s.dn.push(c)}
+  s.T=d.slice(k);return s;
+}
+const passar=(s,c,k)=>{const h=s.t[k];if(!h.length)return R(c)===12;const b=h[h.length-1];return R(b)===R(c)+1&&rod(b)!==rod(c)};
+const kanUt=(s,c)=>s.f[F(c)]===R(c);
+const ute=s=>s.f.reduce((a,b)=>a+b,0);
+function vand(s){if(!s.T.length)return false;s.pos=s.pos>=s.T.length?0:Math.min(s.pos+s.vand,s.T.length);return true}
+// från: {k:'w'} | {k:'t',c,i} | {k:'f',f}   till: {k:'f'} | {k:'t',c}
+function kort(s,a){return a.k==='w'?(s.pos?[s.T[s.pos-1]]:[]):a.k==='f'?(s.f[a.f]?[a.f*13+s.f[a.f]-1]:[]):(a.i>=s.dn[a.c]?s.t[a.c].slice(a.i):[])}
+function far(s,a,b){const ks=kort(s,a);if(!ks.length)return false;
+  if(b.k==='f')return a.k!=='f'&&ks.length===1&&kanUt(s,ks[0]);
+  return !(a.k==='t'&&a.c===b.c)&&passar(s,ks[0],b.c)}
+function flytta(s,a,b){if(!far(s,a,b))return false;const ks=kort(s,a);
+  if(a.k==='w'){s.T.splice(s.pos-1,1);s.pos--}
+  else if(a.k==='f')s.f[a.f]--;
+  else{const h=s.t[a.c];h.length=a.i;if(h.length&&s.dn[a.c]>=h.length)s.dn[a.c]=h.length-1}
+  if(b.k==='f')s.f[F(ks[0])]++;else s.t[b.c].push(...ks);return true}
+/*SLUTLOGIK*/
+const $=i=>document.getElementById(i), B=$('board');
+const las=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const spara=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const bitar={};for(const d of[1,3])bitar[d]=Uint8Array.from(atob(LOSBAR[d]),c=>c.charCodeAt(0));
+const losbar=(n,d)=>!!(bitar[d][n>>3]>>(n&7)&1);
+const val=Object.assign({vand:1,bara:true},las(VAL,{}));
+const stat=Object.assign({1:{s:0,v:0,b:0},3:{s:0,v:0,b:0}},las(STAT,{}));
+let G=las(KEY,null); // {s,hist,drag,tid,klar,utm}
+let kor=false, utmaning=null;
+
+/* ---- Kortens utseende ---- */
+const FARG=['M12 1C9 6 2 9 2 15a5 5 0 0 0 8.6 3.4C10.500 21 9.500 22.500 8 23.500h8c-1.500-1-2.500-2.500-2.600-5.100A5 5 0 0 0 22 15C22 9 15 6 12 1Z',
+ 'M12 22.500C8 18 1.500 13.500 1.500 7.800 1.500 4.200 4.200 2 7 2c2.200 0 4 1.200 5 3.300C13 3.200 14.800 2 17 2c2.800 0 5.500 2.200 5.500 5.800C22.500 13.500 16 18 12 22.500Z',
+ 'M12 .8 20.500 12 12 23.200 3.500 12Z',
+ 'M12 1a5 5 0 0 0-4.300 7.500A5 5 0 1 0 10.700 17c-.1 3-1.100 5-2.700 6.500h8c-1.600-1.500-2.600-3.500-2.700-6.500a5 5 0 1 0 3-8.500A5 5 0 0 0 12 1Z'];
+const sym=(f,k)=>`<svg class="${k||''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${FARG[f]}"/></svg>`;
+const HARPA='<svg class="hp" viewBox="0 0 40 60" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-linecap:round"><path d="M6 8C16 0 20 16 35 7L33 40Q31 53 12 55L6 8M12 55H30" stroke-width="3.500"/><path d="M13 9v38M19 13v35M25 13v31" stroke-width="1.400"/></svg>';
+const VT=['E','2','3','4','5','6','7','8','9','10','Kn','D','K'], VN=['ess','2','3','4','5','6','7','8','9','10','knekt','dam','kung'], FN=['Spader','Hjärter','Ruter','Klöver'];
+const namn=c=>FN[F(c)]+' '+VN[R(c)];
+const slot=[];
+function mk(cls,html){const e=document.createElement('div');e.className=cls;e.innerHTML=html;B.appendChild(e);return e}
+for(let i=0;i<4;i++)slot.push(mk('slot',sym(i).replace('<svg','<svg fill="#fff"')));
+for(let i=0;i<7;i++)slot.push(mk('slot',''));
+slot.push(mk('slot','<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 2v5h-5"/></svg>'));
+const el=[...Array(52).keys()].map(c=>{const e=mk('c'+(rod(c)?' red':''),`<b${VT[R(c)].length>1?' class="lg"':''}>${VT[R(c)]}</b>${sym(F(c),'s1')}${sym(F(c),'s2')}${HARPA}`);e.dataset.c=c;return e});
+
+/* ---- Placering ---- */
+let W=50,H=70,gap=5,X0=0;const xy=Array(52);
+const kx=i=>X0+i*(W+gap), T0=()=>H+Math.max(10,H*.16);
+function matt(){const bw=B.clientWidth,bh=B.clientHeight;gap=Math.max(4,bw*.011);
+  W=Math.min((bw-6*gap)/7,bh/4.300/1.42,125);H=W*1.42;X0=(bw-7*W-6*gap)/2;
+  B.style.setProperty('--w',W+'px');B.style.setProperty('--h',H+'px');
+  const p=(e,x,y)=>e.style.transform=`translate(${x}px,${y}px)`;
+  for(let i=0;i<4;i++)p(slot[i],kx(i),0);for(let i=0;i<7;i++)p(slot[4+i],kx(i),T0());p(slot[11],kx(6),0);}
+function satt(c,x,y,z,ner){const e=el[c];xy[c]=[x,y,z];e.style.transform=`translate(${x}px,${y}px)`;e.style.zIndex=z;e.classList.toggle('down',ner);
+  e.setAttribute('aria-label',ner?'Dolt kort':namn(c))}
+function rita(){if(!G)return;const s=G.s,bh=B.clientHeight;
+  for(let f=0;f<4;f++)for(let r=0;r<s.f[f];r++)satt(f*13+r,kx(f),0,r+1,false);
+  const vis=s.vand===3?Math.min(3,s.pos):Math.min(1,s.pos), bas=kx(5);
+  for(let i=0;i<s.pos;i++){const q=Math.max(0,i-(s.pos-vis)),sista=vis-1;satt(s.T[i],bas-(sista-q)*(vis===3?W*.4:vis===2?W*.4:0),0,i+1,false)}
+  for(let i=s.pos;i<s.T.length;i++)satt(s.T[i],kx(6),0,60-i,true);
+  for(let c=0;c<7;c++){const h=s.t[c],n=h.length,dn=s.dn[c];let a=H*.15,b=H*.4;const pl=bh-T0()-H-2,beh=dn*a+Math.max(0,n-1-dn)*b;
+    if(beh>pl&&beh>0){const k=pl/beh;a*=k;b*=k}
+    let y=T0();h.forEach((x,i)=>{satt(x,kx(c),y,100+i,i<dn);y+=i<dn?a:b})}
+  $('bGiv').textContent=s.n;$('bDrag').textContent=G.drag;klocka();
+  $('undo').disabled=!G.hist.length||kor;$('tips').disabled=kor;
+  $('auto').hidden=kor||G.klar||!klarstallt(s);}
+const klarstallt=s=>ute(s)<52&&s.dn.every(d=>d===0)&&(s.vand===1||!s.T.length);
+const tid=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const klocka=()=>$('bTid').textContent=tid(G?G.tid:0);
+const oppen=()=>['menu','slut','utm'].some(i=>!$(i).hidden);
+setInterval(()=>{if(G&&!G.klar&&G.drag&&!oppen()&&document.visibilityState==='visible'){G.tid++;klocka();if(G.tid%5===0)spara(KEY,G)}},1000);
+
+/* ---- Drag ---- */
+const kopia=s=>JSON.stringify([s.t,s.dn,s.f,s.T,s.pos]);
+function gor(fn){if(!G||G.klar||kor)return false;const fore=kopia(G.s);if(!fn(G.s))return false;
+  if(!G.rakn){G.rakn=true;stat[G.s.vand].s++;spara(STAT,stat)}
+  G.hist.push(fore);if(G.hist.length>400)G.hist.shift();G.drag++;sag('');rensa();rita();spara(KEY,G);if(ute(G.s)===52)setTimeout(vinst,450);return true}
+function angra(){if(!G||G.klar||kor||!G.hist.length)return;const s=G.s;[s.t,s.dn,s.f,s.T,s.pos]=JSON.parse(G.hist.pop());G.drag++;sag('');rensa();rita();spara(KEY,G)}
+function var_(c){const s=G.s;if(s.pos&&s.T[s.pos-1]===c)return{k:'w'};
+  for(let k=0;k<7;k++){const i=s.t[k].indexOf(c);if(i>=0)return i>=s.dn[k]?{k:'t',c:k,i}:null}
+  if(s.f[F(c)]===R(c)+1)return{k:'f',f:F(c)};return null}
+function bast(a){const s=G.s;if(a.k!=='f'&&far(s,a,{k:'f'}))return{k:'f'};if(a.k==='f')return null;
+  let tom=null;for(let c=0;c<7;c++)if(far(s,a,{k:'t',c})){if(s.t[c].length)return{k:'t',c};tom??={k:'t',c}}
+  return tom&&!(a.k==='t'&&a.i===0)?tom:null}
+let msgT;function sag(t,ms){clearTimeout(msgT);$('msg').textContent=t;if(ms)msgT=setTimeout(()=>$('msg').textContent='',ms)}
+
+let D=null;
+B.addEventListener('pointerdown',e=>{if(!G||G.klar||kor||D||e.button>0)return;const r=B.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(x>=kx(6)-gap/2&&y<=H+4){e.preventDefault();gor(vand);return}
+  // Träffen räknas på kortens plats, inte på skärmbilden, så att snabba tryck fungerar medan kort glider.
+  let c=-1;for(let i=0;i<52;i++)if(x>=xy[i][0]&&x<=xy[i][0]+W&&y>=xy[i][1]&&y<=xy[i][1]+H&&(c<0||xy[i][2]>xy[c][2]))c=i;
+  if(c<0)return;const a=var_(c);if(!a)return;
+  e.preventDefault();D={id:e.pointerId,a,ks:kort(G.s,a),x:e.clientX,y:e.clientY,dx:0,dy:0,rort:false};try{B.setPointerCapture(e.pointerId)}catch(_){}});
+B.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;D.dx=e.clientX-D.x;D.dy=e.clientY-D.y;
+  if(!D.rort&&Math.hypot(D.dx,D.dy)<8)return;D.rort=true;
+  D.ks.forEach((c,i)=>{const q=el[c];q.classList.add('drag');q.style.zIndex=700+i;q.style.transform=`translate(${xy[c][0]+D.dx}px,${xy[c][1]+D.dy}px)`})});
+function slapp(e){if(!D||e.pointerId!==D.id)return;const d=D;D=null;d.ks.forEach(c=>el[c].classList.remove('drag'));
+  if(e.type==='pointercancel'){rita();return}
+  if(!d.rort){const b=bast(d.a);if(!b||!gor(s=>flytta(s,d.a,b)))sag(d.a.k==='f'?'Dra kortet om du vill ta tillbaka det':'Kortet passar inte någonstans just nu',2000);return}
+  const x=xy[d.ks[0]][0]+d.dx+W/2,y=xy[d.ks[0]][1]+d.dy+H/2;
+  const kol=Math.max(0,Math.min(6,Math.floor((x-X0+gap/2)/(W+gap))));
+  const b=y<T0()?(kol<4?{k:'f'}:null):{k:'t',c:kol};
+  if(!b||!gor(s=>flytta(s,d.a,b)))rita()}
+B.addEventListener('pointerup',slapp);B.addEventListener('pointercancel',slapp);
+
+/* ---- Tips ---- */
+function rensa(){document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'))}
+function narbara(s){const u=new Set();let p=s.pos;if(p)u.add(p-1);for(let v=0;v<2;v++){while(p<s.T.length){p=Math.min(p+s.vand,s.T.length);u.add(p-1)}p=0}return[...u]}
+function tips(){if(!G||G.klar||kor)return;rensa();const s=G.s,m=[];
+  for(let c=0;c<7;c++){const h=s.t[c];if(!h.length)continue;const topp={k:'t',c,i:h.length-1},rad={k:'t',c,i:s.dn[c]};
+    if(far(s,topp,{k:'f'})){const x=h[h.length-1],r=R(x),mot=rod(x)?[0,3]:[1,2];m.push([mot.every(f=>s.f[f]>=r)?100:s.dn[c]===h.length-1&&s.dn[c]?85:50,topp,{k:'f'}])}
+    for(let d=0;d<7;d++)if(far(s,rad,{k:'t',c:d})){if(s.dn[c])m.push([70+s.dn[c],rad,{k:'t',c:d}]);else if(s.t[d].length&&(s.t.some((q,i)=>s.dn[i]&&R(q[s.dn[i]])===12)||s.pos&&R(s.T[s.pos-1])===12))m.push([40,rad,{k:'t',c:d}])}
+    for(let i=s.dn[c]+1;i<h.length;i++)if(kanUt(s,h[i-1]))for(let d=0;d<7;d++)if(far(s,{k:'t',c,i},{k:'t',c:d}))m.push([45,{k:'t',c,i},{k:'t',c:d}])}
+  if(s.pos){const w={k:'w'};if(far(s,w,{k:'f'}))m.push([60,w,{k:'f'}]);for(let d=0;d<7;d++)if(far(s,w,{k:'t',c:d}))m.push([55,w,{k:'t',c:d}])}
+  m.sort((a,b)=>b[0]-a[0]);
+  if(m.length){const[,a,b]=m[0],ks=kort(s,a);ks.forEach(c=>el[c].classList.add('hint'));let t;
+    if(b.k==='f'){t='Lägg ut '+namn(ks[0]).toLowerCase();slot[F(ks[0])].classList.add('hint')}
+    else{const h=s.t[b.c];if(h.length){const q=h[h.length-1];el[q].classList.add('hint');t=namn(ks[0])+' till '+namn(q).toLowerCase()}else{slot[4+b.c].classList.add('hint');t=namn(ks[0])+' till den tomma platsen'}}
+    sag(t);setTimeout(rensa,2600);return}
+  if(narbara(s).some(i=>{const c=s.T[i];return kanUt(s,c)||s.t.some((_,d)=>passar(s,c,d))})){(s.pos<s.T.length?el[s.T[s.pos]]:slot[11]).classList.add('hint');sag('Vänd i talongen');setTimeout(rensa,2600);return}
+  sag(G.hist.length?'Jag ser inga fler bra drag. Prova att ångra några steg.':'Jag ser inga bra drag här.')}
+
+/* ---- Lägg ut resten ---- */
+function resten(){if(!klarstallt(G.s)||kor)return;G.hist=[];kor=true;const s=G.s;
+  (function steg(){let hit=false;
+    for(let c=0;c<7&&!hit;c++){const h=s.t[c];if(h.length&&kanUt(s,h[h.length-1]))hit=flytta(s,{k:'t',c,i:h.length-1},{k:'f'})}
+    if(!hit){const i=s.T.findIndex(c=>kanUt(s,c));if(i>=0){s.pos=i+1;hit=flytta(s,{k:'w'},{k:'f'})}}
+    if(hit)G.drag++;rita();if(hit&&ute(s)<52)setTimeout(steg,90);else{kor=false;spara(KEY,G);if(ute(s)===52)setTimeout(vinst,400);else rita()}})()}
+
+/* ---- Början och slut ---- */
+function starta(n,v,u){kor=false;G={s:nyGiv(n,v),hist:[],drag:0,tid:0,klar:false,utm:u||null,rakn:false};spara(KEY,G);visa(null);rensa();matt();rita();
+  sag(losbar(n,v)?'Den här given går att lägga ut':'Osäkert om den här given går ut',3500)}
+function slumpgiv(){let n;do n=1+Math.floor(Math.random()*9999);while(val.bara&&!losbar(n,val.vand));starta(n,val.vand)}
+function visa(id){for(const i of['menu','slut','utm'])$(i).hidden=i!==id}
+function vinst(){if(!G||G.klar)return;const q=stat[G.s.vand];q.v++;if(!q.b||G.tid<q.b)q.b=G.tid;spara(STAT,stat);avsluta()}
+const resultat=(k,t,d)=>k===52?`alla 52 korten på ${tid(t)} och ${d} drag`:`${k} av 52 kort på ${tid(t)} och ${d} drag`;
+function avsluta(){G.klar=true;spara(KEY,G);const k=ute(G.s),u=G.utm;
+  $('sT').textContent=k===52?'Den gick ut!':'Så långt kom du';
+  $('sR').innerHTML=`<b>Giv ${G.s.n}</b> · vänd ${G.s.vand===1?'ett':'tre'}<br>Du lade ut ${resultat(k,G.tid,G.drag)}.`+(u?`<br>Din vän lade ut ${resultat(u.k,u.t,u.d)}.`:'');
+  $('sJ').hidden=!u;if(u){const v=k-u.k||u.t-G.tid;$('sJ').innerHTML='<b>'+(v>0?'Du vann duellen!':v<0?'Din vän vann den här gången.':'Helt lika!')+'</b>'}
+  $('dela').textContent=u?'Skicka ditt resultat':'Utmana en vän på samma giv';visa('slut')}
+async function dela(){const k=ute(G.s),s=G.s,url=location.origin+location.pathname+`?giv=${s.n}&v=${s.vand}&k=${k}&t=${G.tid}&d=${G.drag}`;
+  const text=`Harpan, giv ${s.n}: jag lade ut ${resultat(k,G.tid,G.drag)}. Slå mig!`;
+  if(navigator.share){try{await navigator.share({text,url})}catch(e){}return}
+  try{await navigator.clipboard.writeText(text+' '+url);$('dela').textContent='Länken är kopierad'}catch(e){prompt('Kopiera länken:',url)}}
+function meny(){const p=G&&!G.klar;$('cont').hidden=!p;$('pagar').hidden=!p||!G.drag;$('ny').className=p?'':'primary';
+  for(const d of[1,3])$('d'+d).setAttribute('aria-pressed',val.vand===d);$('bara').checked=val.bara;const q=stat[val.vand];
+  $('stat').textContent=q.s?`Vänd ${val.vand===1?'ett':'tre'}: ${q.v} av ${q.s} utlagda`+(q.b?` · bästa tid ${tid(q.b)}`:''):'';visa('menu')}
+
+$('ver').textContent=VERSION;
+$('menuBtn').onclick=()=>{if(!kor)meny()};$('cont').onclick=()=>visa(null);$('ny').onclick=$('nyS').onclick=slumpgiv;
+$('d1').onclick=()=>{val.vand=1;spara(VAL,val);meny()};$('d3').onclick=()=>{val.vand=3;spara(VAL,val);meny()};
+$('bara').onchange=e=>{val.bara=e.target.checked;spara(VAL,val)};
+$('givF').onsubmit=e=>{e.preventDefault();const n=parseInt($('givN').value,10);if(n>=1&&n<=9999){$('givN').value='';$('givN').blur();starta(n,val.vand)}else{$('givN').value='';$('givN').placeholder='Skriv ett tal 1–9999'}};
+$('om').onclick=$('omS').onclick=()=>starta(G.s.n,G.s.vand,G.utm);$('ge').onclick=avsluta;$('menS').onclick=meny;$('dela').onclick=dela;
+$('undo').onclick=angra;$('tips').onclick=tips;$('auto').onclick=resten;
+$('uJa').onclick=()=>starta(utmaning.n,utmaning.v,utmaning);$('uNej').onclick=meny;
+const om=()=>{if(D){D.ks.forEach(c=>el[c].classList.remove('drag'));D=null}matt();rita()};
+addEventListener('resize',om);document.addEventListener('visibilitychange',()=>{if(G)spara(KEY,G)});
+
+(function(){const q=new URLSearchParams(location.search),h=(k,a,b)=>{const v=q.get(k);return/^\d{1,6}$/.test(v||'')&&+v>=a&&+v<=b?+v:null};
+  const n=h('giv',1,9999);if(n!==null){const v=h('v',1,3)===3?3:1,k=h('k',0,52),t=h('t',0,999999),d=h('d',0,999999);
+    if(k!==null&&t!==null&&d!==null)utmaning={n,v,k,t,d};
+    history.replaceState(null,'',location.pathname);
+    if(!utmaning&&(!G||G.klar||!G.drag)){starta(n,v);return}}
+  if(!G){G={s:nyGiv(1,1),hist:[],drag:0,tid:0,klar:true,utm:null}}
+  matt();rita();
+  if(utmaning){$('uR').innerHTML=`<b>Giv ${utmaning.n}</b> · vänd ${utmaning.v===1?'ett':'tre'}<br>Din vän lade ut ${resultat(utmaning.k,utmaning.t,utmaning.d)}.`;$('uV').hidden=G.klar||!G.drag;visa('utm')}
+  else meny();
+  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+</script>
+</body>
+</html>

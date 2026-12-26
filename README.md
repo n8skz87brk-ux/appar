@@ -38,7 +38,8 @@ För ett spel görs en provkopia i `/ny/`, t.ex. `/ny/sudoku/`, som provspelas i
 
 ## Versioner
 
-### Harpan (`ny/harpan/`, provkopia)
+### Harpan (`harpan/`)
+- **1.0** – 26 december 2026. Flyttad från `/ny/harpan/` till huvudsidan. Fick ett föremål i `SAKER` (tre spelkort); ikonen är oförändrad. `/ny/harpan/` skickar vidare hit. Pågående spel följer med (samma nycklar i telefonen).
 - **1.0 (prov)** – 26 december 2026. Första versionen: Klondike med sju högar, vänd ett eller tre kort, fritt antal omvändningar. Tryck flyttar kortet dit det passar, eller dra. Ångra (räknas som drag), tips och *Lägg ut resten*. Givarna är numrerade 1–9999 och blandas av numret (`slump`/`nyGiv`) – ändra inte blandningen, då stämmer varken `LOSBAR` eller skickade utmaningar. `LOSBAR` är en bit per giv för dem som har en funnen lösning: 8 321 med ett kort, 7 603 med tre; övriga är okända, inte bevisat omöjliga. Utmaning skickas som länk (`?giv=&v=&k=&t=&d=`): flest utlagda kort vinner, sedan kortast tid. Pågående spel, val och statistik sparas i telefonen.
 
 ### Kalorigissen (`ny/kalori/`, provkopia)
