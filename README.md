@@ -38,6 +38,9 @@ För ett spel görs en provkopia i `/ny/`, t.ex. `/ny/sudoku/`, som provspelas i
 
 ## Versioner
 
+### Idioten (`ny/idioten/`, provkopia)
+- **1.0 (prov)** – 27 december 2026. Första versionen: fyra högar, kasta det lägre av två översta kort i samma färg (ess högst), valfritt översta kort till tom plats, leken gås igenom en gång. Tryck kastar eller flyttar, eller dra. Ångra (räknas som drag), tips och stopp när inget mer går att göra. Samma numrerade givar och utmaningslänk som Harpan (`?giv=&k=&t=&d=`): minst kort kvar vinner, sedan kortast tid. Ändra inte blandningen (`slump`/`nyGiv`), då stämmer varken `BAST` eller skickade utmaningar. `BAST` är bästa funna resultat per giv; 4 861 av 9 999 har en funnen lösning, övriga siffror är bästa funna, inte bevisat bästa möjliga. Pågående spel, val och statistik sparas i telefonen.
+
 ### Harpan (`harpan/`)
 - **1.0** – 26 december 2026. Flyttad från `/ny/harpan/` till huvudsidan. Fick ett föremål i `SAKER` (tre spelkort); ikonen är oförändrad. `/ny/harpan/` skickar vidare hit. Pågående spel följer med (samma nycklar i telefonen).
 - **1.0 (prov)** – 26 december 2026. Första versionen: Klondike med sju högar, vänd ett eller tre kort, fritt antal omvändningar. Tryck flyttar kortet dit det passar, eller dra. Ångra (räknas som drag), tips och *Lägg ut resten*. Givarna är numrerade 1–9999 och blandas av numret (`slump`/`nyGiv`) – ändra inte blandningen, då stämmer varken `LOSBAR` eller skickade utmaningar. `LOSBAR` är en bit per giv för dem som har en funnen lösning: 8 321 med ett kort, 7 603 med tre; övriga är okända, inte bevisat omöjliga. Utmaning skickas som länk (`?giv=&v=&k=&t=&d=`): flest utlagda kort vinner, sedan kortast tid. Pågående spel, val och statistik sparas i telefonen.

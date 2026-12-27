@@ -1,5 +1,5 @@
 {
-  "uppdaterad": "2026-12-26",
+  "uppdaterad": "2026-12-27",
   "kategorier": [
     {
       "id": "spel",
@@ -7,6 +7,27 @@
     }
   ],
   "appar": [
+    {
+      "id": "idioten",
+      "namn": "Idioten",
+      "kategori": "spel",
+      "adress": "/ny/idioten/",
+      "ikon": "/ny/idioten/icon-192.png",
+      "knapp": "Öppna spelet",
+      "kort": "Patiensen där bara de fyra essen ska bli kvar.",
+      "text": "Fyra högar och en enkel regel: ligger två kort av samma färg överst får du kasta det lägre. Tomma platser fyller du med vilket översta kort du vill, och det är där det avgörs. Lätt att lära, svår att få ut. Varje giv har ett nummer, så du kan utmana en vän på exakt samma kort.",
+      "version": "1.0 (prov)",
+      "status": "Ny, under provspelning",
+      "efterHemskarm": "Spelet startar sedan direkt från hemskärmen och fungerar utan internet.",
+      "andringar": [
+        {
+          "datum": "2026-12-27",
+          "typ": "ny",
+          "version": "1.0",
+          "text": "Idioten, nu under provspelning"
+        }
+      ]
+    },
     {
       "id": "kalori",
       "namn": "Kalorigissen",
